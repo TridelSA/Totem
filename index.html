@@ -82,6 +82,8 @@ textarea{width:100%;margin-top:10px;min-height:90px;border:1px solid var(--line)
 .f label{display:block;font-size:12px;color:var(--mute);font-weight:600}
 .f .w{grid-column:1/-1}
 .f select{width:100%;height:48px;margin-top:4px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px;-webkit-appearance:none;appearance:none}
+.f input[type=date]{display:flex;align-items:center;line-height:normal;padding-top:0;padding-bottom:0}
+.f input::-webkit-date-and-time-value{text-align:left;margin:0;line-height:46px}
 .f input{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left;width:100%;height:48px;margin-top:4px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px}
 input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .go{width:100%;height:58px;border:0;border-radius:16px;background:var(--ink);color:var(--tray);font-size:17px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
@@ -297,6 +299,31 @@ function setQr(text,src){
   $('d-s').textContent=text?text.replace(/\s+/g,' ').slice(0,60):(src||"Importer l'image du QR");
   render();
 }
+// Read the date, the salle and the pass type written next to the QR (Passmate page)
+const MOIS={janv:1,jan:1,'févr':2,fevr:2,'fév':2,fev:2,mars:3,avr:4,mai:5,juin:6,juil:7,'août':8,aout:8,sept:9,sep:9,oct:10,nov:11,'déc':12,dec:12};
+function parseInfo(txt){
+  const t=txt.toLowerCase().replace(/\s+/g,' '),out={};
+  let m=t.match(/(\d{1,2})\s*(janv|jan|f[ée]vr?|mars|avr|mai|juin|juil|ao[uû]t|sept?|oct|nov|d[ée]c)[a-zéû.]*\s*(20\d{2})/);
+  if(m){const k=Object.keys(MOIS).find(x=>m[2].normalize('NFC').startsWith(x));if(k)out.until=`${m[3]}-${String(MOIS[k]).padStart(2,'0')}-${m[1].padStart(2,'0')}`}
+  else if(m=t.match(/(\d{1,2})[./](\d{1,2})[./](20\d{2})/))out.until=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  const sv=SITES.find(x=>t.includes(x.name.toLowerCase()));if(sv)out.site=sv.id;
+  if(/10\s*entr/.test(t))out.type='dix';else if(/journ/.test(t))out.type='jour';else if(/annuel|local/.test(t))out.type='annuel';else if(/moniteur|staff/.test(t))out.type='staff';
+  return out;
+}
+let ocrJob=0;
+async function readText(cv){
+  const job=++ocrJob;
+  try{
+    if(!window.Tesseract){$('d-s').textContent='Lecture de la date…';await new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
+    else $('d-s').textContent='Lecture de la date…';
+    const r=await Tesseract.recognize(cv,'fra');if(job!==ocrJob)return;
+    const info=parseInfo(r.data.text||''),got=[];
+    if(info.until){$('i-until').value=info.until;got.push(fmtDate(info.until))}
+    if(info.site){$('i-site').value=info.site;save('pg.site',info.site);got.push(site().name)}
+    if(info.type){st.type=TYPES.find(x=>x.id===info.type)||st.type;got.push(st.type.label)}
+    render();$('d-s').textContent=got.length?got.join(' · '):st.qr.replace(/\s+/g,' ').slice(0,60);
+  }catch(e){if(job===ocrJob)$('d-s').textContent=st.qr.replace(/\s+/g,' ').slice(0,60)}
+}
 async function readImage(file){
   if(!window.jsQR){say('Lecteur QR pas encore chargé, réessaie.',1);return}
   const img=await createImageBitmap(file);
@@ -309,6 +336,7 @@ async function readImage(file){
   let text=code.data;
   try{text=new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(code.binaryData))}catch(e){}
   say('');$('i-txt').value=text;setQr(text);
+  readText(cv);
 }
 $('i-img').addEventListener('change',e=>{const f=e.target.files[0];if(f)readImage(f).catch(()=>say('Image illisible.',1));e.target.value=''});
 $('b-paste').addEventListener('click',()=>{const t=$('i-txt');t.hidden=!t.hidden;if(!t.hidden)t.focus()});
