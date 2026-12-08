@@ -15,7 +15,7 @@
    LAYOUT: card first, three short steps, one big button. Two columns above 860px. */
 :root{color-scheme:light dark;--bg:light-dark(#f3f1ec,#121413);--tray:light-dark(#fff,#1b1e1c);--ink:light-dark(#171918,#eeece6);--mute:light-dark(#77786f,#8f918a);--line:light-dark(#e3e0d8,#2a2d2b);--acc:#e8572a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -33,14 +33,14 @@ button,input,select,textarea{font:inherit;color:inherit}
 .pass{--pbg:#1f2321;--pfg:#f4f1ea;--plb:#a3aa9f;background:var(--pbg);color:var(--pfg);border-radius:14px;padding:14px 0 20px;display:flex;flex-direction:column;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 30px 60px -28px rgba(0,0,0,.5);transition:background .35s,color .35s;overflow:hidden}
 .pass small{display:block;font-size:10px;font-weight:700;letter-spacing:.05em;color:var(--plb);text-transform:uppercase;transition:color .35s}
 .ph{display:flex;align-items:center;gap:9px;padding:0 16px 12px}
-.ph .lg{width:28px;height:28px;flex:none;display:grid;place-items:center}
-.ph .lg img{max-width:100%;max-height:100%}
+.ph .lg{height:36px;min-width:30px;max-width:110px;flex:none;display:grid;place-items:center start}
+.ph .lg img{max-width:110px;max-height:36px}
 .ph .cn{font-weight:700;font-size:16px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
 .ph .hf{text-align:right}.ph .hf b{font-size:15px;font-weight:700;white-space:nowrap}
 .strip{position:relative;aspect-ratio:375/144}
 .strip canvas{position:absolute;inset:0;width:100%;height:100%}
-.pp{position:absolute;left:16px;bottom:12px;right:40%}.pp small{color:var(--pfg);opacity:.75}
-.pp b{display:block;font-size:clamp(22px,6.4vw,28px);font-weight:800;line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere;text-shadow:0 1px 12px rgba(0,0,0,.18)}
+.pp{position:absolute;left:16px;top:10px;right:16px;display:flex;flex-direction:column-reverse;gap:2px}.pp small{color:var(--pfg);font-size:12px;font-weight:500;letter-spacing:0}
+.pp b{display:block;font-size:clamp(30px,9vw,40px);font-weight:400;line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere;text-shadow:0 1px 12px rgba(0,0,0,.18)}
 .ps{display:flex;justify-content:space-between;gap:16px;padding:12px 16px 0}.ps b{font-size:16px;font-weight:600;white-space:nowrap}
 .ps>div:last-child{text-align:right}
 .pq{display:flex;justify-content:center;padding-top:22px}
@@ -55,7 +55,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   <div class="pass" id="card">
     <div class="ph"><div class="lg" id="c-logo"></div><div class="cn" id="c-club"></div><div class="hf"><small>Pass</small><b id="c-type"></b></div></div>
     <div class="strip"><canvas id="c-strip"></canvas><div class="pp"><small>Membre</small><b id="c-name">Prénom Nom</b></div></div>
-    <div class="ps"><div id="c-until-w"><small>Valable jusqu'au</small><b id="c-until"></b></div><div id="c-no-w"><small>N°</small><b id="c-no"></b></div></div>
+    <div class="ps"><div id="c-until-w"><small>Valable jusqu'au</small><b id="c-until"></b></div><div><small>Salle</small><b>Vevey</b></div></div><div class="ps" id="c-no-w"><div><small>N° membre</small><b id="c-no"></b></div></div>
     <div class="pq"><div class="qr empty" id="c-qr">QR code</div></div>
   </div>
   <p class="hint">Aperçu de la carte Wallet</p>
@@ -155,10 +155,10 @@ dialog::backdrop{background:rgba(10,12,11,.55)}
 {
 // Pass family: same layout, one colour per type. Add a line to add a pass.
 const TYPES=[
-  {id:'annuel',label:'Local annuel',bg:'#1c1f1d',fg:'#f5f2ea',lb:'#9aa198',wall:'#2b302d',route:'#ff6a2b'},
-  {id:'dix',label:'10 entrées',bg:'#f1ede4',fg:'#1b1d1c',lb:'#87857c',wall:'#e2dccf',route:'#2f6ee0'},
-  {id:'jour',label:'Journée',bg:'#e5552a',fg:'#ffffff',lb:'#ffd9c9',wall:'#d2481f',route:'#ffd43b'},
-  {id:'staff',label:'Moniteur',bg:'#17324f',fg:'#f2f5f8',lb:'#9db3cb',wall:'#21426a',route:'#5ee0b8'}
+  {id:'annuel',label:'Local annuel',bg:'#22357a',fg:'#ffffff',lb:'#aebbe8',wall:'#2d4392',route:'#fccd34'},
+  {id:'dix',label:'10 entrées',bg:'#f3efe6',fg:'#1f2b5c',lb:'#8a8576',wall:'#e5dfd1',route:'#3b52a2'},
+  {id:'jour',label:'Journée',bg:'#fccd34',fg:'#1f2b5c',lb:'#7d6514',wall:'#f4c21d',route:'#3b52a2'},
+  {id:'staff',label:'Moniteur',bg:'#1c1f1d',fg:'#f5f2ea',lb:'#9aa198',wall:'#2b302d',route:'#fccd34'}
 ];
 const HOLD='M9 31C5 19 15 7 29 8c12 1 19 11 15 23-3 10-17 15-26 12-6-2-8-7-9-12Z';
 const $=id=>document.getElementById(id);
@@ -189,16 +189,31 @@ function drawStrip(x,w,h,t,seed){
   for(let i=1;i<4;i++){x.beginPath();x.moveTo(w*i/4+.5,0);x.lineTo(w*i/4+.5,h);x.stroke()}
   const sp=h/6;x.fillStyle=light?'rgba(0,0,0,.13)':'rgba(0,0,0,.35)';
   for(let yy=sp/2;yy<h;yy+=sp)for(let xx=sp/2+(Math.round(yy/sp)%2)*sp/2;xx<w;xx+=sp){x.beginPath();x.arc(xx,yy,h*.011,0,7);x.fill()}
-  // scattered holds of other routes
-  const mut=light?['#b9b2a3','#9fb3c8','#c9a99b','#a9bba6']:['#e9e4d8','#8fa3b8','#b98f7e','#93a88f','#c7b26b'];
-  for(let i=0;i<11;i++){const px=w*(.04+R()*.94),py=h*(.08+R()*.84);
-    hold(x,px,py,h*(.035+R()*.045),mut[Math.floor(R()*mut.length)],R,px<w*.5?.28:.5)}
-  // the route: start bottom, top out right
-  const n=6;for(let i=0;i<n;i++){const f=i/(n-1);
-    const px=w*(.52+f*.4+(R()-.5)*.08),py=h*(.86-f*.72+(R()-.5)*.08);
-    hold(x,px,py,h*(i===0||i===n-1?.115:.065+R()*.04),t.route,R,1)}
-  // calm zone behind the name
-  const v=x.createLinearGradient(0,0,w*.6,0);v.addColorStop(0,t.bg+'e6');v.addColorStop(.6,t.bg+'66');v.addColorStop(1,t.bg+'00');x.fillStyle=v;x.fillRect(0,0,w*.6,h);
+  // a few faint holds of other problems, low on the wall
+  const mut=light?['#b9b2a3','#9fb3c8','#c9a99b']:['#e9e4d8','#8fa3b8','#b98f7e','#93a88f'];
+  for(let i=0;i<7;i++)hold(x,w*(.06+R()*.9),h*(.55+R()*.38),h*(.03+R()*.03),mut[Math.floor(R()*mut.length)],R,.3);
+  // the route: a short rising traverse, bottom right
+  const n=5;for(let i=0;i<n;i++){const f=i/(n-1);
+    hold(x,w*(.46+f*.46+(R()-.5)*.05),h*(.9-f*.34+(R()-.5)*.06),h*(i===n-1?.12:.075+R()*.035),t.route,R,1)}
+  // quiet zone for the name (Wallet sets it top-left, very large)
+  const v=x.createLinearGradient(0,0,0,h);v.addColorStop(0,t.bg+'b3');v.addColorStop(.42,t.bg+'40');v.addColorStop(.6,t.bg+'00');x.fillStyle=v;x.fillRect(0,0,w,h);
+}
+async function cleanLogo(src){
+  const img=await loadImg(src),c=document.createElement('canvas');c.width=img.naturalWidth||img.width;c.height=img.naturalHeight||img.height;
+  const x=c.getContext('2d');x.drawImage(img,0,0);const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+  let x0=c.width,y0=c.height,x1=-1,y1=-1;
+  for(let i=0;i<p.length;i+=4){const m=Math.min(p[i],p[i+1],p[i+2]);if(m>200)p[i+3]=Math.min(p[i+3],Math.round((255-m)/55*255));
+    if(p[i+3]>24){const k=i/4,px=k%c.width,py=(k/c.width)|0;if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py}}
+  x.putImageData(d,0,0);if(x1<0)return src;
+  const bw=x1-x0+1,bh=y1-y0+1,k=Math.min(1,600/Math.max(bw,bh));const o=document.createElement('canvas');o.width=Math.round(bw*k);o.height=Math.round(bh*k);o.getContext('2d').drawImage(c,x0,y0,bw,bh,0,0,o.width,o.height);
+  return o.toDataURL('image/png');
+}
+async function prepLogo(){st.logo=S.logo?await cleanLogo(S.logo).catch(()=>S.logo):'';st.logoImg=st.logo?await loadImg(st.logo).catch(()=>null):null;st.tint={};render()}
+function tinted(col){ // one-colour version of the club logo, in the pass ink
+  if(!st.logoImg)return '';st.tint=st.tint||{};if(st.tint[col])return st.tint[col];
+  const i=st.logoImg,c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');
+  x.drawImage(i,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);
+  return st.tint[col]=c.toDataURL('image/png');
 }
 const seedOf=()=>($('i-name').value.trim()||'totem')+'|'+st.qr;
 const st={qr:'',type:TYPES[0],cert:null,key:null,wwdr:null,pkpass:null,file:''};
@@ -225,8 +240,8 @@ function qrSvg(text){
 function render(){
   const t=st.type,c=$('card');
   c.style.setProperty('--pbg',t.bg);c.style.setProperty('--pfg',t.fg);c.style.setProperty('--plb',t.lb);
-  $('c-club').textContent=club();$('t-club').textContent=club();
-  $('c-logo').innerHTML=S.logo?`<img alt="" src="${esc(S.logo)}">`:markSvg(t.fg);
+  $('c-club').textContent=st.logoImg?'':club();$('t-club').textContent=club();
+  $('c-logo').innerHTML=st.logoImg?`<img alt="" src="${tinted(t.fg)}">`:markSvg(t.fg);
   $('c-type').textContent=t.label;
   {const cv=$('c-strip'),dpr=Math.min(3,window.devicePixelRatio||1),W=cv.clientWidth||340,H=cv.clientHeight||130;
    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);drawStrip(cv.getContext('2d'),cv.width,cv.height,t,seedOf())}
@@ -315,7 +330,7 @@ $('s-club').addEventListener('input',e=>{S.club=e.target.value;save('pg.set',S);
 $('s-p12').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;S.p12=b64(await fileU8(f));S.p12name=f.name;save('pg.set',S);tryUnlock()});
 $('s-pwd').addEventListener('change',tryUnlock);
 $('s-wwdr').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;S.wwdr=b64(await fileU8(f));try{parseWwdr();save('pg.set',S)}catch(er){S.wwdr='';$('s-wwdr-s').textContent='Fichier non reconnu'}setStatus();render()});
-$('s-logo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.logo=r.result;save('pg.set',S);setStatus();render()};r.readAsDataURL(f)});
+$('s-logo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.logo=r.result;save('pg.set',S);setStatus();prepLogo()};r.readAsDataURL(f)});
 $('s-forget').addEventListener('click',()=>{for(const k of Object.keys(S))S[k]='';$('s-pwd').value='';st.cert=st.key=st.wwdr=null;try{localStorage.removeItem('pg.set')}catch(e){}$('s-club').value='';setStatus();render()});
 $('s-ok').addEventListener('click',()=>{tryUnlock();$('dlg').close();render()});
 
@@ -325,7 +340,7 @@ function loadImg(src){return new Promise((ok,ko)=>{const i=new Image();i.onload=
 async function png(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
   const b=await new Promise(r=>c.toBlob(r,'image/png'));return new Uint8Array(await b.arrayBuffer())}
 async function images(t){
-  const logo=S.logo?await loadImg(S.logo):null;
+  const logo=st.logoImg?await loadImg(tinted(t.fg)):null;
   const mark=(x,w,h,pad,col,hole)=>{const s=Math.min(w,h)-pad*2;x.save();x.translate((w-s)/2,(h-s)/2);x.scale(s/52,s/52);x.fillStyle=col;x.fill(new Path2D(HOLD));x.fillStyle=hole;x.beginPath();x.arc(27,24,4.5,0,7);x.fill();x.restore()};
   const fit=(x,w,h,pad)=>{const r=Math.min((w-pad*2)/logo.width,(h-pad*2)/logo.height);const iw=logo.width*r,ih=logo.height*r;x.drawImage(logo,(w-iw)/2,(h-ih)/2,iw,ih)};
   const out={};
@@ -340,14 +355,15 @@ async function images(t){
 }
 function passJson(t){
   const name=$('i-name').value.trim(),no=$('i-no').value.trim(),until=$('i-until').value;
-  const sec=[];if(until)sec.push({key:'until',label:'VALABLE JUSQU\u2019AU',value:fmtDate(until)});if(no)sec.push({key:'no',label:'N°',value:no,textAlignment:'PKTextAlignmentRight'});
+  const sec=[{key:'site',label:'SALLE',value:S.site||'Vevey'}];if(until)sec.unshift({key:'until',label:'VALABLE JUSQU\u2019AU',value:fmtDate(until)});
+  const aux=no?[{key:'no',label:'N° MEMBRE',value:no}]:[];
   const ascii=/^[\x00-\x7f]*$/.test(st.qr);
   const p={formatVersion:1,passTypeIdentifier:st.passTypeId,teamIdentifier:st.teamId,
     serialNumber:(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)),
-    organizationName:club(),description:`${club()} — ${t.label}`,logoText:S.logo?undefined:club(),
+    organizationName:club(),description:`${club()} — ${t.label}`,logoText:st.logoImg?undefined:club(),
     backgroundColor:rgb(t.bg),foregroundColor:rgb(t.fg),labelColor:rgb(t.lb),sharingProhibited:true,
     barcodes:[{format:'PKBarcodeFormatQR',message:st.qr,messageEncoding:ascii?'iso-8859-1':'utf-8'}],
-    storeCard:{headerFields:[{key:'type',label:'PASS',value:t.label}],primaryFields:[{key:'name',label:'MEMBRE',value:name}],secondaryFields:sec,
+    storeCard:{headerFields:[{key:'type',label:'PASS',value:t.label}],primaryFields:[{key:'name',label:'MEMBRE',value:name}],secondaryFields:sec,auxiliaryFields:aux,
       backFields:[{key:'use',label:'Entrée',value:'Présentez ce code au lecteur à l’entrée.'},{key:'club',label:'Club',value:club()}]}};
   if(until)p.expirationDate=`${until}T23:59:59+01:00`;
   if(no)p.barcodes[0].altText=no;
@@ -388,7 +404,7 @@ $('b-share').addEventListener('click',async()=>{if(!st.pkpass)return;const f=new
   try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:club()});else{say('Partage indisponible ici — utilise Ajouter à Wallet.',1)}}catch(e){}});
 
 render();
-window.addEventListener('load',()=>{try{parseWwdr()}catch(e){}setStatus();render()});
+window.addEventListener('load',()=>{try{parseWwdr()}catch(e){}setStatus();prepLogo()});
 }
 </script>
 </body>
