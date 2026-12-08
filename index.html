@@ -51,11 +51,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 </style>
 <div class="wrap">
 <section class="stage">
-  <div class="top"><h1 id="t-club">Totem Vevey</h1><button class="gear" id="b-set" aria-label="Réglages"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg><i></i></button></div>
+  <div class="top"><h1 id="t-club">Totem</h1><button class="gear" id="b-set" aria-label="Réglages"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg><i></i></button></div>
   <div class="pass" id="card">
     <div class="ph"><div class="lg" id="c-logo"></div><div class="cn" id="c-club"></div><div class="hf"><small>Pass</small><b id="c-type"></b></div></div>
     <div class="strip"><canvas id="c-strip"></canvas><div class="pp"><small>Membre</small><b id="c-name">Prénom Nom</b></div></div>
-    <div class="ps"><div id="c-until-w"><small>Valable jusqu'au</small><b id="c-until"></b></div><div><small>Salle</small><b>Vevey</b></div></div>
+    <div class="ps"><div id="c-until-w"><small>Valable jusqu'au</small><b id="c-until"></b></div><div><small>Salle</small><b id="c-site">Vevey</b></div></div>
     <div class="pq"><div class="qr empty" id="c-qr">QR code</div></div>
   </div>
   <p class="hint">Aperçu de la carte Wallet</p>
@@ -81,6 +81,7 @@ textarea{width:100%;margin-top:10px;min-height:90px;border:1px solid var(--line)
 .f{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .f label{display:block;font-size:12px;color:var(--mute);font-weight:600}
 .f .w{grid-column:1/-1}
+.f select{width:100%;height:48px;margin-top:4px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px;-webkit-appearance:none;appearance:none}
 .f input{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left;width:100%;height:48px;margin-top:4px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px}
 input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .go{width:100%;height:58px;border:0;border-radius:16px;background:var(--ink);color:var(--tray);font-size:17px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
@@ -105,7 +106,8 @@ input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px soli
   <div class="box"><h2 class="done"><span>2</span>Type de pass</h2><div class="types" id="types"></div></div>
   <div class="box"><h2 id="h3"><span>3</span>Membre</h2>
     <div class="f"><div class="w"><label for="i-name">Nom</label><input id="i-name" autocomplete="off" placeholder="Prénom Nom"></div>
-    <div class="w"><label for="i-until">Valable jusqu'au</label><input id="i-until" type="date"></div></div>
+    <div><label for="i-site">Salle</label><select id="i-site"></select></div>
+    <div><label for="i-until">Valable jusqu'au</label><input id="i-until" type="date"></div></div>
   </div>
   <div>
     <button class="go" id="b-go" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>Créer la carte</button>
@@ -138,7 +140,7 @@ dialog::backdrop{background:rgba(10,12,11,.55)}
 <dialog id="dlg"><div class="dl">
   <h2>Réglages</h2>
   <p>Restent sur cet appareil. Le mot de passe n'est jamais enregistré.</p>
-  <div class="f"><div class="w"><label for="s-club">Nom du club</label><input id="s-club" placeholder="Totem Vevey"></div></div>
+  <div class="f"><div class="w"><label for="s-club">Nom du club</label><input id="s-club" placeholder="Totem"></div></div>
   <div class="row"><div><b>Logo</b><em id="s-logo-s">Prise d'escalade par défaut</em></div><label class="pick">Choisir<input type="file" id="s-logo" accept="image/png,image/jpeg,image/svg+xml"></label></div>
   <div class="row"><div><b>Certificat du pass (.p12)</b><em id="s-p12-s">Aucun</em></div><label class="pick">Choisir<input type="file" id="s-p12" accept=".p12,.pfx,application/x-pkcs12"></label></div>
   <div class="f"><div class="w"><label for="s-pwd">Mot de passe du .p12</label><input id="s-pwd" type="password" autocomplete="off"></div></div>
@@ -158,6 +160,14 @@ const TYPES=[
   {id:'dix',label:'10 entrées',bg:'#f3efe6',fg:'#1f2b5c',lb:'#8a8576',wall:'#e5dfd1',route:'#3b52a2'},
   {id:'jour',label:'Journée',bg:'#fccd34',fg:'#1f2b5c',lb:'#7d6514',wall:'#f4c21d',route:'#3b52a2'},
   {id:'staff',label:'Moniteur',bg:'#1c1f1d',fg:'#f5f2ea',lb:'#9aa198',wall:'#2b302d',route:'#fccd34'}
+];
+// Salles Totem: the chosen one fills the card, the back and the lock-screen location.
+const SITES=[
+  {id:'vevey',name:'Vevey',adr:'Avenue du Général-Guisan 60, 1800 Vevey'},
+  {id:'gland',name:'Gland',adr:'Avenue du Mont-Blanc 38, 1196 Gland'},
+  {id:'ecublens',name:'Ecublens',adr:'Chemin de Verney 5, 1024 Ecublens'},
+  {id:'versoix',name:'Versoix',adr:'Chemin de la Scie 2, 1290 Versoix'},
+  {id:'meyrin',name:'Meyrin',adr:'Rue Emma-Kammacher 7, 1217 Meyrin'}
 ];
 const HOLD='M9 31C5 19 15 7 29 8c12 1 19 11 15 23-3 10-17 15-26 12-6-2-8-7-9-12Z';
 const $=id=>document.getElementById(id);
@@ -229,6 +239,12 @@ function tinted(col){ // one-colour version of the club logo, in the pass ink
   x.drawImage(i,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);
   return st.tint[col]=c.toDataURL('image/png');
 }
+const site=()=>SITES.find(x=>x.id===$('i-site').value)||SITES[0];
+async function geo(sv){ // address -> coordinates (OpenStreetMap), remembered on this device
+  const cache=load('pg.geo')||{};if(cache[sv.adr])return cache[sv.adr];
+  try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ch&q='+encodeURIComponent(sv.adr));
+    const j=await r.json();if(!j[0])return null;const g={lat:+j[0].lat,lon:+j[0].lon};cache[sv.adr]=g;save('pg.geo',cache);return g}catch(e){return null}
+}
 const seedOf=()=>($('i-name').value.trim()||'totem')+'|'+st.qr;
 const st={qr:'',type:TYPES[0],cert:null,key:null,wwdr:null,pkpass:null,file:''};
 const S={club:'',logo:'',p12:'',p12name:'',wwdr:''};
@@ -238,7 +254,7 @@ Object.assign(S,load('pg.set')||{});
 let recent=load('pg.recent')||[];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say=(t,err)=>{$('msg').textContent=t;$('msg').className='msg'+(err?' err':'')};
-const club=()=>S.club.trim()||'Totem Vevey';
+const club=()=>S.club.trim()||'Totem';
 const fmtDate=v=>v?v.split('-').reverse().join('.'):'';
 
 // ---------- preview ----------
@@ -256,7 +272,7 @@ function render(){
   c.style.setProperty('--pbg',t.bg);c.style.setProperty('--pfg',t.fg);c.style.setProperty('--plb',t.lb);
   $('c-club').textContent=st.logoImg?'':club();$('t-club').textContent=club();
   $('c-logo').innerHTML=st.logoImg?`<img alt="" src="${tinted(t.fg)}">`:markSvg(t.fg);
-  $('c-type').textContent=t.label;
+  $('c-type').textContent=t.label;$('c-site').textContent=site().name;
   {const cv=$('c-strip'),dpr=Math.min(3,window.devicePixelRatio||1),W=cv.clientWidth||340,H=cv.clientHeight||130;
    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);drawStrip(cv.getContext('2d'),cv.width,cv.height,t,seedOf())}
   const name=$('i-name').value.trim(),until=$('i-until').value;
@@ -298,9 +314,12 @@ $('i-img').addEventListener('change',e=>{const f=e.target.files[0];if(f)readImag
 $('b-paste').addEventListener('click',()=>{const t=$('i-txt');t.hidden=!t.hidden;if(!t.hidden)t.focus()});
 $('i-txt').addEventListener('input',e=>setQr(e.target.value.replace(/\r\n/g,'\n')));
 $('types').addEventListener('click',e=>{const b=e.target.closest('.ty');if(!b)return;st.type=TYPES.find(x=>x.id===b.dataset.id);render()});
+$('i-site').innerHTML=SITES.map(x=>`<option value="${x.id}">${x.name}</option>`).join('');
+$('i-site').value=load('pg.site')||'vevey';
+$('i-site').addEventListener('change',e=>{save('pg.site',e.target.value);render()});
 ['i-name','i-until'].forEach(id=>$(id).addEventListener('input',render));
 $('rec').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const r=recent[+li.dataset.i];
-  st.type=TYPES.find(x=>x.id===r.type)||TYPES[0];$('i-name').value=r.name;$('i-until').value=r.until||'';$('i-txt').value=r.qr;setQr(r.qr);window.scrollTo({top:0,behavior:'smooth'})});
+  st.type=TYPES.find(x=>x.id===r.type)||TYPES[0];$('i-name').value=r.name;if(r.site)$('i-site').value=r.site;$('i-until').value=r.until||'';$('i-txt').value=r.qr;setQr(r.qr);window.scrollTo({top:0,behavior:'smooth'})});
 
 // ---------- settings ----------
 const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
@@ -366,9 +385,9 @@ async function images(t){
   for(const k of [1,2,3]){const sfx=k>1?`@${k}x`:'';out[`strip${sfx}.png`]=await png(375*k,144*k,(x,w,h)=>drawStrip(x,w,h,t,seedOf()))}
   return out;
 }
-function passJson(t){
+function passJson(t,g){
   const name=$('i-name').value.trim(),until=$('i-until').value;
-  const sec=[{key:'site',label:'SALLE',value:S.site||'Vevey'}];if(until)sec.unshift({key:'until',label:'VALABLE JUSQU\u2019AU',value:fmtDate(until)});
+  const sv=site(),sec=[{key:'site',label:'SALLE',value:sv.name}];if(until)sec.unshift({key:'until',label:'VALABLE JUSQU\u2019AU',value:fmtDate(until)});
   const ascii=/^[\x00-\x7f]*$/.test(st.qr);
   const p={formatVersion:1,passTypeIdentifier:st.passTypeId,teamIdentifier:st.teamId,
     serialNumber:(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)),
@@ -376,9 +395,9 @@ function passJson(t){
     backgroundColor:rgb(t.bg),foregroundColor:rgb(t.fg),labelColor:rgb(t.lb),sharingProhibited:true,
     barcodes:[{format:'PKBarcodeFormatQR',message:st.qr,messageEncoding:ascii?'iso-8859-1':'utf-8'}],
     storeCard:{headerFields:[{key:'type',label:'PASS',value:t.label}],primaryFields:[{key:'name',label:'MEMBRE',value:name}],secondaryFields:sec,
-      backFields:[{key:'use',label:'Entrée',value:'Présentez ce code au lecteur à l’entrée.'},{key:'club',label:'Club',value:club()},{key:'adr',label:'Adresse',value:'Avenue du Général-Guisan 60, 1800 Vevey'},{key:'web',label:'Site',value:'https://www.totem.ch',attributedValue:'<a href="https://www.totem.ch">totem.ch</a>'}]}};
+      backFields:[{key:'use',label:'Entrée',value:'Présentez ce code au lecteur à l’entrée.'},{key:'club',label:'Club',value:club()},{key:'adr',label:'Adresse',value:sv.adr},{key:'web',label:'Site',value:'https://www.totem.ch',attributedValue:'<a href="https://www.totem.ch">totem.ch</a>'}]}};
   if(until)p.expirationDate=`${until}T23:59:59+01:00`;
-  p.locations=[{latitude:46.4582,longitude:6.8389,relevantText:'Bonne séance chez Totem'}];p.maxDistance=300;
+  if(g)p.locations=[{latitude:g.lat,longitude:g.lon,relevantText:`Bonne séance à ${club()} ${sv.name}`}];
   return p;
 }
 async function build(){
@@ -387,7 +406,7 @@ async function build(){
   if(!st.wwdr)parseWwdr();
   if(!st.cert){tryUnlock();if(!st.cert){$('b-set').click();$('s-pwd').focus();throw new Error('Mot de passe du certificat requis')}}
   const t=st.type,files=await images(t);
-  files['pass.json']=new TextEncoder().encode(JSON.stringify(passJson(t),null,1));
+  files['pass.json']=new TextEncoder().encode(JSON.stringify(passJson(t,await geo(site())),null,1));
   const raw=u8=>{let r='';for(let i=0;i<u8.length;i+=0x4000)r+=String.fromCharCode.apply(null,u8.subarray(i,i+0x4000));return r},manifest={};
   for(const [n,u8] of Object.entries(files)){const md=forge.md.sha1.create();md.update(raw(u8));manifest[n]=md.digest().toHex()}
   const mstr=JSON.stringify(manifest);files['manifest.json']=new TextEncoder().encode(mstr);
@@ -405,7 +424,7 @@ $('b-go').addEventListener('click',async()=>{
   try{
     st.pkpass=await build();
     st.file=($('i-name').value.trim().normalize('NFD').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'')||'pass')+'.pkpass';
-    const r={name:$('i-name').value.trim(),until:$('i-until').value,type:st.type.id,qr:st.qr,date:new Date().toLocaleDateString('fr-CH')};
+    const r={name:$('i-name').value.trim(),until:$('i-until').value,type:st.type.id,site:$('i-site').value,qr:st.qr,date:new Date().toLocaleDateString('fr-CH')};
     recent=[r,...recent.filter(x=>!(x.name===r.name&&x.type===r.type))].slice(0,12);save('pg.recent',recent);
     render();say('Carte prête');$('out').classList.add('on');
   }catch(e){say(e.message||'Erreur',1)}
