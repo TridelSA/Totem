@@ -55,7 +55,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   <div class="pass" id="card">
     <div class="ph"><div class="lg" id="c-logo"></div><div class="cn" id="c-club"></div><div class="hf"><small>Pass</small><b id="c-type"></b></div></div>
     <div class="strip"><canvas id="c-strip"></canvas><div class="pp"><small>Membre</small><b id="c-name">Prénom Nom</b></div></div>
-    <div class="ps"><div id="c-until-w"><small>Valable jusqu'au</small><b id="c-until"></b></div><div><small>Salle</small><b>Vevey</b></div></div><div class="ps" id="c-no-w"><div><small>N° membre</small><b id="c-no"></b></div></div>
+    <div class="ps"><div id="c-until-w"><small>Valable jusqu'au</small><b id="c-until"></b></div><div><small>Salle</small><b>Vevey</b></div></div>
     <div class="pq"><div class="qr empty" id="c-qr">QR code</div></div>
   </div>
   <p class="hint">Aperçu de la carte Wallet</p>
@@ -105,8 +105,7 @@ input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px soli
   <div class="box"><h2 class="done"><span>2</span>Type de pass</h2><div class="types" id="types"></div></div>
   <div class="box"><h2 id="h3"><span>3</span>Membre</h2>
     <div class="f"><div class="w"><label for="i-name">Nom</label><input id="i-name" autocomplete="off" placeholder="Prénom Nom"></div>
-    <div><label for="i-no">N° membre</label><input id="i-no" autocomplete="off" inputmode="numeric" placeholder="Optionnel"></div>
-    <div><label for="i-until">Valable jusqu'au</label><input id="i-until" type="date"></div></div>
+    <div class="w"><label for="i-until">Valable jusqu'au</label><input id="i-until" type="date"></div></div>
   </div>
   <div>
     <button class="go" id="b-go" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>Créer la carte</button>
@@ -245,9 +244,8 @@ function render(){
   $('c-type').textContent=t.label;
   {const cv=$('c-strip'),dpr=Math.min(3,window.devicePixelRatio||1),W=cv.clientWidth||340,H=cv.clientHeight||130;
    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);drawStrip(cv.getContext('2d'),cv.width,cv.height,t,seedOf())}
-  const name=$('i-name').value.trim(),no=$('i-no').value.trim(),until=$('i-until').value;
+  const name=$('i-name').value.trim(),until=$('i-until').value;
   $('c-name').textContent=name||'Prénom Nom';
-  $('c-no').textContent=no;$('c-no-w').hidden=!no;
   $('c-until').textContent=fmtDate(until);$('c-until-w').hidden=!until;
   const q=$('c-qr');
   if(st.qr){const s=qrSvg(st.qr);q.className='qr';q.innerHTML=s||'';}else{q.className='qr empty';q.textContent='QR code'}
@@ -285,9 +283,9 @@ $('i-img').addEventListener('change',e=>{const f=e.target.files[0];if(f)readImag
 $('b-paste').addEventListener('click',()=>{const t=$('i-txt');t.hidden=!t.hidden;if(!t.hidden)t.focus()});
 $('i-txt').addEventListener('input',e=>setQr(e.target.value.replace(/\r\n/g,'\n')));
 $('types').addEventListener('click',e=>{const b=e.target.closest('.ty');if(!b)return;st.type=TYPES.find(x=>x.id===b.dataset.id);render()});
-['i-name','i-no','i-until'].forEach(id=>$(id).addEventListener('input',render));
+['i-name','i-until'].forEach(id=>$(id).addEventListener('input',render));
 $('rec').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const r=recent[+li.dataset.i];
-  st.type=TYPES.find(x=>x.id===r.type)||TYPES[0];$('i-name').value=r.name;$('i-no').value=r.no||'';$('i-until').value=r.until||'';$('i-txt').value=r.qr;setQr(r.qr);window.scrollTo({top:0,behavior:'smooth'})});
+  st.type=TYPES.find(x=>x.id===r.type)||TYPES[0];$('i-name').value=r.name;$('i-until').value=r.until||'';$('i-txt').value=r.qr;setQr(r.qr);window.scrollTo({top:0,behavior:'smooth'})});
 
 // ---------- settings ----------
 const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
@@ -354,19 +352,17 @@ async function images(t){
   return out;
 }
 function passJson(t){
-  const name=$('i-name').value.trim(),no=$('i-no').value.trim(),until=$('i-until').value;
+  const name=$('i-name').value.trim(),until=$('i-until').value;
   const sec=[{key:'site',label:'SALLE',value:S.site||'Vevey'}];if(until)sec.unshift({key:'until',label:'VALABLE JUSQU\u2019AU',value:fmtDate(until)});
-  const aux=no?[{key:'no',label:'N° MEMBRE',value:no}]:[];
   const ascii=/^[\x00-\x7f]*$/.test(st.qr);
   const p={formatVersion:1,passTypeIdentifier:st.passTypeId,teamIdentifier:st.teamId,
     serialNumber:(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)),
     organizationName:club(),description:`${club()} — ${t.label}`,logoText:st.logoImg?undefined:club(),
     backgroundColor:rgb(t.bg),foregroundColor:rgb(t.fg),labelColor:rgb(t.lb),sharingProhibited:true,
     barcodes:[{format:'PKBarcodeFormatQR',message:st.qr,messageEncoding:ascii?'iso-8859-1':'utf-8'}],
-    storeCard:{headerFields:[{key:'type',label:'PASS',value:t.label}],primaryFields:[{key:'name',label:'MEMBRE',value:name}],secondaryFields:sec,auxiliaryFields:aux,
+    storeCard:{headerFields:[{key:'type',label:'PASS',value:t.label}],primaryFields:[{key:'name',label:'MEMBRE',value:name}],secondaryFields:sec,
       backFields:[{key:'use',label:'Entrée',value:'Présentez ce code au lecteur à l’entrée.'},{key:'club',label:'Club',value:club()}]}};
   if(until)p.expirationDate=`${until}T23:59:59+01:00`;
-  if(no)p.barcodes[0].altText=no;
   return p;
 }
 async function build(){
@@ -393,7 +389,7 @@ $('b-go').addEventListener('click',async()=>{
   try{
     st.pkpass=await build();
     st.file=($('i-name').value.trim().normalize('NFD').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'')||'pass')+'.pkpass';
-    const r={name:$('i-name').value.trim(),no:$('i-no').value.trim(),until:$('i-until').value,type:st.type.id,qr:st.qr,date:new Date().toLocaleDateString('fr-CH')};
+    const r={name:$('i-name').value.trim(),until:$('i-until').value,type:st.type.id,qr:st.qr,date:new Date().toLocaleDateString('fr-CH')};
     recent=[r,...recent.filter(x=>!(x.name===r.name&&x.type===r.type))].slice(0,12);save('pg.recent',recent);
     render();say('Carte prête');$('out').classList.add('on');
   }catch(e){say(e.message||'Erreur',1)}
