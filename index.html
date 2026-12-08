@@ -76,12 +76,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 textarea{width:100%;margin-top:10px;min-height:90px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);font-size:16px;resize:vertical}
 .types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ty{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:none;cursor:pointer;text-align:left;font-size:14px;font-weight:600}
-.ty i{width:22px;height:22px;border-radius:6px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.ty i{width:22px;height:22px;border-radius:6px;flex:none;box-shadow:inset 0 0 0 1px rgba(127,127,127,.35)}
 .ty[aria-pressed=true]{border-color:var(--ink)}
 .f{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .f label{display:block;font-size:12px;color:var(--mute);font-weight:600}
 .f .w{grid-column:1/-1}
-.f input{width:100%;height:48px;margin-top:4px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px}
+.f input{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left;width:100%;height:48px;margin-top:4px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px}
 input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .go{width:100%;height:58px;border:0;border-radius:16px;background:var(--ink);color:var(--tray);font-size:17px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
 .go:disabled{opacity:.35;cursor:default}
@@ -360,7 +360,7 @@ async function build(){
   if(!st.cert){tryUnlock();if(!st.cert){$('b-set').click();$('s-pwd').focus();throw new Error('Mot de passe du certificat requis')}}
   const t=st.type,files=await images(t);
   files['pass.json']=new TextEncoder().encode(JSON.stringify(passJson(t),null,1));
-  const raw=u8=>forge.util.binary.raw.encode(u8),manifest={};
+  const raw=u8=>{let r='';for(let i=0;i<u8.length;i+=0x4000)r+=String.fromCharCode.apply(null,u8.subarray(i,i+0x4000));return r},manifest={};
   for(const [n,u8] of Object.entries(files)){const md=forge.md.sha1.create();md.update(raw(u8));manifest[n]=md.digest().toHex()}
   const mstr=JSON.stringify(manifest);files['manifest.json']=new TextEncoder().encode(mstr);
   const O=forge.pki.oids,p7=forge.pkcs7.createSignedData();
