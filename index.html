@@ -204,6 +204,7 @@ function drawStrip(x,w,h,t,seed){
   for(let i=1;i<4;i++){const px=Math.round(w*i/4)+.5;x.beginPath();x.moveTo(px,0);x.lineTo(px,h);x.stroke()}
   x.fillStyle=light?'rgba(0,0,0,.14)':'rgba(0,0,0,.38)';
   for(let r=0;r<6;r++)for(let c=0;c*sp<w;c++){x.beginPath();x.arc(c*sp+sp/2+(r%2)*sp/2,r*sp+sp/2,1.6*S,0,7);x.fill()}
+  if(st.climber){climberScene(x,w,h,t,R,S);return}
   // a few muted holds of other problems, low on the left
   const mut=light?['#bdb6a7','#a8b6c6','#c9b2a6']:['#d9d4c8','#7f8fa6','#a88f84','#8ea08c'];
   for(let i=0;i<4;i++)hold(x,w*(.05+i*.075+R()*.03),h*(.66+R()*.24),h*(.04+R()*.03),mut[Math.floor(R()*mut.length)],R,.4);
@@ -217,6 +218,28 @@ function drawStrip(x,w,h,t,seed){
   tape(sx-sr*.75,Math.min(h-4*S,sy+sr*.95),-.55);tape(sx+sr*.75,Math.min(h-4*S,sy+sr*.95),.55);tape(tx,ty-tr*1.05,0);
   // quiet zone for the name (Wallet sets it top-left, very large)
   const v=x.createLinearGradient(0,0,0,h);v.addColorStop(0,t.bg+'cc');v.addColorStop(.38,t.bg+'55');v.addColorStop(.5,t.bg+'00');x.fillStyle=v;x.fillRect(0,0,w,h);
+}
+function mix(a,b,k){const A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16),f=(s)=>Math.round(((A>>s)&255)*(1-k)+((B>>s)&255)*k);return`rgb(${f(16)},${f(8)},${f(0)})`}
+function climberScene(x,w,h,t,R,S){
+  const C=st.climber,sc=h*.9/C.H,dw=C.W*sc,dx=w*.955-dw,dy=h*.08,P=([a,b])=>[dx+a*sc,dy+b*sc];
+  // spotlight on the climber
+  const [hx,hy]=P(C.top),sl=x.createRadialGradient(dx+dw*.55,h*.45,0,dx+dw*.55,h*.45,h*1.1);
+  sl.addColorStop(0,lum(t.bg)>.6?'rgba(255,255,255,.55)':'rgba(255,255,255,.16)');sl.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=sl;x.fillRect(0,0,w,h);
+  // a few muted holds of other problems
+  const mut=lum(t.bg)>.6?['#bdb6a7','#a8b6c6','#c9b2a6']:['#d9d4c8','#7f8fa6','#a88f84','#8ea08c'];
+  for(let i=0;i<6;i++)hold(x,w*(.04+R()*.55),h*(.55+R()*.38),h*(.035+R()*.035),mut[Math.floor(R()*mut.length)],R,.35);
+  // holds under the hands and the foot, in the pass colour
+  const [lx,ly]=P(C.left),[fx,fy]=P(C.foot);
+  hold(x,hx,hy+h*.05,h*.1,t.route,R,1,true);hold(x,lx+h*.02,ly+h*.04,h*.085,t.route,R,1,true);
+  if(fy<h*1.02)hold(x,fx+h*.03,Math.min(h*.93,fy),h*.08,t.route,R,1,true);
+  // two more holds of his problem, ahead of him
+  hold(x,dx-h*.32,h*.8,h*.075,t.route,R,1,true);hold(x,dx-h*.62,h*.66,h*.06,t.route,R,1,true);
+  // the climber: soft shadow on the wall, then the figure in a tone of the card
+  const tint=(col)=>{const c=document.createElement('canvas');c.width=C.W;c.height=C.H;const k=c.getContext('2d');k.drawImage(C.m,0,0);k.globalCompositeOperation='source-in';k.fillStyle=col;k.fillRect(0,0,C.W,C.H);return c};
+  x.save();x.filter=`blur(${6*S}px)`;x.globalAlpha=.35;x.drawImage(tint('#000'),dx+8*S,dy+10*S,dw,C.H*sc);x.restore();
+  x.drawImage(tint(mix(t.bg,t.fg,lum(t.bg)>.6?.7:.5)),dx,dy,dw,C.H*sc);
+  // top tape above the highest hold
+  x.fillStyle=t.route;x.fillRect(hx-8*S,hy-h*.06,16*S,4*S);
 }
 function shape(x,kind,cx,cy,r,rot,col,R,alpha,chalk){
   const p=new Path2D(),rr=(w,hh,rad)=>{p.moveTo(-w/2+rad,-hh/2);p.arcTo(w/2,-hh/2,w/2,hh/2,rad);p.arcTo(w/2,hh/2,-w/2,hh/2,rad);p.arcTo(-w/2,hh/2,-w/2,-hh/2,rad);p.arcTo(-w/2,-hh/2,w/2,-hh/2,rad);p.closePath()};
@@ -247,7 +270,21 @@ async function cleanLogo(src){
   const bw=x1-x0+1,bh=y1-y0+1,k=Math.min(1,600/Math.max(bw,bh));const o=document.createElement('canvas');o.width=Math.round(bw*k);o.height=Math.round(bh*k);o.getContext('2d').drawImage(c,x0,y0,bw,bh,0,0,o.width,o.height);
   return o.toDataURL('image/png');
 }
-async function prepLogo(){st.logo=S.logo?await cleanLogo(S.logo).catch(()=>S.logo):'';st.logoImg=st.logo?await loadImg(st.logo).catch(()=>null):null;st.tint={};render()}
+async function prepLogo(){st.logo=S.logo?await cleanLogo(S.logo).catch(()=>S.logo):'';st.logoImg=st.logo?await loadImg(st.logo).catch(()=>null):null;st.tint={};st.climber=climber();render()}
+function climber(){ // keep only the blue figure of the logo, as a silhouette + its contact points
+  const i=st.logoImg;if(!i)return null;const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);
+  const d=x.getImageData(0,0,c.width,c.height),p=d.data;let x0=1e9,y0=1e9,x1=-1,y1=-1,n=0;
+  for(let k=0;k<p.length;k+=4){const blue=p[k+3]>40&&p[k+2]>p[k]+40&&p[k+2]>p[k+1]+20;if(!blue){p[k+3]=0;continue}n++;p[k]=p[k+1]=p[k+2]=255;
+    const q=k/4,px=q%c.width,py=(q/c.width)|0;if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py}
+  if(n<200)return null;x.putImageData(d,0,0);
+  const W=x1-x0+1,H=y1-y0+1,m=document.createElement('canvas');m.width=W;m.height=H;m.getContext('2d').drawImage(c,x0,y0,W,H,0,0,W,H);
+  const md=m.getContext('2d').getImageData(0,0,W,H).data,on=(a,b)=>md[(b*W+a)*4+3]>0;
+  const scanRow=y=>{for(let a=0;a<W;a++)if(on(a,y))return a;return -1};
+  let top=null;for(let b=0;b<H&&!top;b++)for(let a=W-1;a>=0;a--)if(on(a,b)){top=[a,b];break}
+  let left=null;for(let b=0;b<H*.65;b++){const a=scanRow(b);if(a>=0&&(!left||a<left[0]))left=[a,b]}
+  let foot=null;for(let b=H-1;b>=0&&!foot;b--){const a=scanRow(b);if(a>=0)foot=[a,b]}
+  return {m,W,H,top,left,foot};
+}
 function tinted(col){ // one-colour version of the club logo, in the pass ink
   if(!st.logoImg)return '';st.tint=st.tint||{};if(st.tint[col])return st.tint[col];
   const i=st.logoImg,c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');
