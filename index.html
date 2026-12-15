@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pass grimpe</title>
-<meta name="claude:search" content="Générateur de cartes Apple Wallet pour l'entrée d'un club d'escalade. On importe un QR code existant, on choisit le type de pass et le nom du membre, et la page crée un fichier .pkpass signé. Aperçu en direct de la carte, style minimaliste.">
+<meta name="claude:search" content="Générateur de cartes Apple Wallet pour l'entrée d'un club d'escalade. On importe la carte d'un membre (QR ou code-barres) pour Totem, Grimper.ch ou Le Cube, on choisit le type de pass et le nom du membre, et la page crée un fichier .pkpass signé. Aperçu en direct de la carte, style minimaliste.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -26,7 +26,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .wrap{max-width:1040px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));display:grid;gap:28px}
 @media(min-width:860px){.wrap{grid-template-columns:400px minmax(0,1fr);align-items:start;padding-top:48px}.stage{position:sticky;top:32px}}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-.top h1{font-size:15px;font-weight:700;margin:0;letter-spacing:-.01em}
+.top{gap:12px}
+.clubs{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--tray);border:1px solid var(--line);flex:1;max-width:340px}
+.clubs button{flex:1;min-height:40px;border:0;border-radius:10px;background:none;font-size:14px;font-weight:700;cursor:pointer;color:var(--mute);white-space:nowrap;padding:0 8px}
+.clubs button[aria-pressed=true]{background:var(--ink);color:var(--tray)}
 .gear{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--tray);display:grid;place-items:center;cursor:pointer;position:relative}
 .gear i{position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
 .gear.ok i{display:none}
@@ -47,11 +50,19 @@ button,input,select,textarea{font:inherit;color:inherit}
 .qr{background:#fff;border-radius:8px;padding:9px;width:48%;aspect-ratio:1}
 .qr svg,.qr img{display:block;width:100%;height:100%}
 .qr.empty{display:grid;place-items:center;color:#9a9a92;font-size:13px;text-align:center}
+.qr.bar{width:88%;aspect-ratio:auto;padding:12px 14px 8px}
+.qr.bar svg{height:72px}
+.qr.wide{width:88%;aspect-ratio:auto}.qr.wide svg{height:auto}
+.qr .alt{display:block;text-align:center;color:#111;font-size:12px;letter-spacing:.06em;margin-top:6px;overflow-wrap:anywhere}
+.warn{font-size:13px;color:#b0541c;margin:10px 0 0}
+.fmt{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.fmt button{min-height:36px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:none;font-size:13px;font-weight:600;cursor:pointer}
+.fmt button[aria-pressed=true]{border-color:var(--ink)}
 .hint{font-size:13px;color:var(--mute);text-align:center;margin-top:12px}
 </style>
 <div class="wrap">
 <section class="stage">
-  <div class="top"><h1 id="t-club">Totem</h1><button class="gear" id="b-set" aria-label="Réglages"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg><i></i></button></div>
+  <div class="top"><div class="clubs" id="clubs" role="group" aria-label="Salle"></div><button class="gear" id="b-set" aria-label="Réglages"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg><i></i></button></div>
   <div class="pass" id="card">
     <div class="ph"><div class="lg" id="c-logo"></div><div class="cn" id="c-club"></div><div class="hf"><small>Pass</small><b id="c-type"></b></div></div>
     <div class="strip"><canvas id="c-strip"></canvas><div class="pp"><small>Membre</small><b id="c-name">Prénom Nom</b></div></div>
@@ -102,10 +113,11 @@ input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px soli
 .recent time{color:var(--mute);font-size:13px}
 </style>
 <section class="steps">
-  <div class="box"><h2 id="h1"><span>1</span>QR code</h2>
-    <label class="drop" id="drop"><input type="file" id="i-img" accept="image/*"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 12h8"/></svg></div><div><b id="d-t">Photo ou capture</b><em id="d-s">Importer l'image du QR</em></div></label>
-    <button class="link" id="b-paste">Saisir le contenu</button>
-    <textarea id="i-txt" hidden placeholder="Contenu du QR code" spellcheck="false"></textarea>
+  <div class="box"><h2 id="h1"><span>1</span><span id="h1-t" style="all:unset">Carte du membre</span></h2>
+    <label class="drop" id="drop"><input type="file" id="i-img" accept="image/*"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 12h8"/></svg></div><div><b id="d-t">Photo de la carte</b><em id="d-s">Code, nom et date lus d'un coup</em></div></label>
+    <button class="link" id="b-paste">Saisir le numéro</button>
+    <div id="manual" hidden><textarea id="i-txt" placeholder="Contenu du code" spellcheck="false"></textarea><div class="fmt" id="fmt"></div></div>
+    <p class="warn" id="warn" hidden></p>
   </div>
   <div class="box"><h2 class="done"><span>2</span>Type de pass</h2><div class="types" id="types"></div></div>
   <div class="box"><h2 id="h3"><span>3</span>Membre</h2>
@@ -144,8 +156,7 @@ dialog::backdrop{background:rgba(10,12,11,.55)}
 <dialog id="dlg"><div class="dl">
   <h2>Réglages</h2>
   <p>Restent sur cet appareil. Le mot de passe n'est jamais enregistré.</p>
-  <div class="f"><div class="w"><label for="s-club">Nom du club</label><input id="s-club" placeholder="Totem"></div></div>
-  <div class="row"><div><b>Logo</b><em id="s-logo-s">Prise d'escalade par défaut</em></div><label class="pick">Choisir<input type="file" id="s-logo" accept="image/png,image/jpeg,image/svg+xml"></label></div>
+  <div class="row"><div><b>Logo <span id="s-club"></span></b><em id="s-logo-s">Prise d'escalade par défaut</em></div><label class="pick">Choisir<input type="file" id="s-logo" accept="image/png,image/jpeg,image/svg+xml"></label></div>
   <div class="row"><div><b>Certificat du pass (.p12)</b><em id="s-p12-s">Aucun</em></div><label class="pick">Choisir<input type="file" id="s-p12" accept=".p12,.pfx,application/x-pkcs12"></label></div>
   <div class="f"><div class="w"><label for="s-pwd">Mot de passe du .p12</label><input id="s-pwd" type="password" autocomplete="off"></div></div>
   <div class="row"><div><b>Apple WWDR G4 (.cer)</b><em id="s-wwdr-s">Aucun · <a href="https://www.apple.com/certificateauthority/AppleWWDRCAG4.cer">télécharger chez Apple</a></em></div><label class="pick">Choisir<input type="file" id="s-wwdr" accept=".cer,.pem,.crt"></label></div>
@@ -158,23 +169,55 @@ dialog::backdrop{background:rgba(10,12,11,.55)}
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 {
-// Pass family: same layout, one colour per type. Add a line to add a pass.
-const TYPES=[
+// One entry per club. Each club: its passes (one colour per type), its halls, its entry code.
+// code: the symbology its readers expect (qr | code128 | pdf417 | aztec).
+// Lock-screen message near a hall: same for every club, no address, no e-mail.
+const NEAR='Ta carte est prête. Bonne grimpe !';
+const CLUBS=[
+ {id:'totem',name:'Totem',web:'https://www.totem.ch',code:'qr',climber:true,mark:'hold',
+  types:[
   {id:'annuel',label:'Local annuel',bg:'#22357a',fg:'#ffffff',lb:'#aebbe8',wall:'#2d4392',route:'#fccd34'},
   {id:'reseau',label:'Réseau',multi:true,bg:'#0f1630',fg:'#f4f1e8',lb:'#8f9ac0',wall:'#1a2550',route:'#fccd34'},
   {id:'dix',label:'10 entrées',bg:'#f3efe6',fg:'#1f2b5c',lb:'#8a8576',wall:'#e5dfd1',route:'#3b52a2'},
   {id:'jour',label:'Journée',bg:'#fccd34',fg:'#1f2b5c',lb:'#7d6514',wall:'#f4c21d',route:'#3b52a2'},
-  {id:'staff',label:'Moniteur',bg:'#1c1f1d',fg:'#f5f2ea',lb:'#9aa198',wall:'#2b302d',route:'#fccd34'}
-];
-// Salles Totem: the chosen one fills the card, the back and the lock-screen location.
-const SITES=[
+  {id:'staff',label:'Moniteur',bg:'#1c1f1d',fg:'#f5f2ea',lb:'#9aa198',wall:'#2b302d',route:'#fccd34'}],
+  sites:[
   {id:'vevey',name:'Vevey',adr:'Avenue du Général-Guisan 60, 1800 Vevey'},
   {id:'gland',name:'Gland',adr:'Avenue du Mont-Blanc 38, 1196 Gland'},
   {id:'ecublens',name:'Ecublens',adr:'Chemin de Verney 5, 1024 Ecublens'},
   {id:'versoix',name:'Versoix',adr:'Chemin de la Scie 2, 1290 Versoix'},
-  {id:'meyrin',name:'Meyrin',adr:'Rue Emma-Kammacher 7, 1217 Meyrin'}
+  {id:'meyrin',name:'Meyrin',adr:'Rue Emma-Kammacher 7, 1217 Meyrin'}]},
+ // Grimper.ch: the member card — white card, black overhang, a climber hanging under it, gold star.
+ // nearAll: every hall goes on the lock screen, whatever hall is printed on the card.
+ {id:'grimper',name:'Grimper.ch',logoText:'GRIMPER.CH',web:'https://www.grimper.ch',code:'code128',mark:'star',scene:'overhang',nearAll:true,
+  types:[
+  {id:'membre',label:'Membre',bg:'#ffffff',fg:'#141414',lb:'#8a8a84',rock:'#141414',route:'#e3a23b'},
+  {id:'annuel',label:'Annuel',bg:'#141414',fg:'#ffffff',lb:'#9b9b95',rock:'#ffffff',route:'#e3a23b'},
+  {id:'dix',label:'10 entrées',bg:'#e3a23b',fg:'#141414',lb:'#6e4c14',rock:'#141414',route:'#ffffff'},
+  {id:'staff',label:'Moniteur',bg:'#2c2c2a',fg:'#ffffff',lb:'#a5a59f',rock:'#e3a23b',route:'#ffffff'}],
+  sites:[
+  {id:'beaulieu',name:'Lausanne-Beaulieu',adr:'Avenue des Bergières 10, 1004 Lausanne'},
+  {id:'echandens',name:'Echandens',adr:'Route de la Venoge 3G, 1026 Echandens'},
+  {id:'villeneuve',name:'Villeneuve',adr:'Zone Industrielle D107, 1844 Villeneuve'},
+  {id:'givisiez',name:'Givisiez',adr:'Route Henri-Stephan 12, 1762 Givisiez'},
+  {id:'fribourg',name:'Fribourg',adr:'Avenue du Midi 4, 1700 Fribourg'},
+  {id:'satigny',name:'Meyrin-Satigny',adr:'Rue du Pré-de-la-Fontaine 8A, 1242 Satigny'}]},
+ {id:'cube',name:'Le Cube',web:'https://www.lecube.ch',code:'code128',mark:'cube',
+  types:[
+  {id:'annuel',label:'Annuel',bg:'#151515',fg:'#ffffff',lb:'#a3a3a3',wall:'#222222',route:'#ffffff'},
+  {id:'dix',label:'10 entrées',bg:'#f2f2f0',fg:'#151515',lb:'#86867f',wall:'#e3e3df',route:'#151515'},
+  {id:'jour',label:'Journée',bg:'#ffffff',fg:'#151515',lb:'#8f8f8a',wall:'#efefec',route:'#151515'},
+  {id:'staff',label:'Moniteur',bg:'#3b3b3b',fg:'#ffffff',lb:'#b0b0b0',wall:'#464646',route:'#ffffff'}],
+  sites:[{id:'mont',name:'Le Mont-sur-Lausanne',adr:'Chemin du Rionzi 52A, 1052 Le Mont-sur-Lausanne'}]}
 ];
+// Entry codes Wallet can show, and what to show when the card carries another kind
+const FMT={qr:{pk:'PKBarcodeFormatQR',bwip:'qrcode',label:'QR'},code128:{pk:'PKBarcodeFormatCode128',bwip:'code128',label:'Code 128',d1:true},
+  pdf417:{pk:'PKBarcodeFormatPDF417',bwip:'pdf417',label:'PDF417',wide:true},aztec:{pk:'PKBarcodeFormatAztec',bwip:'azteccode',label:'Aztec'}};
+const ZX={QR_CODE:'qr',CODE_128:'code128',PDF_417:'pdf417',AZTEC:'aztec'}; // anything else 1D → shown as Code 128
+const STAR='M26 4 31 21 48 26 31 31 26 48 21 31 4 26 21 21Z';
 const HOLD='M9 31C5 19 15 7 29 8c12 1 19 11 15 23-3 10-17 15-26 12-6-2-8-7-9-12Z';
+const CUBE='M26 5 46 16v22L26 49 6 38V16Z';
+let C=CLUBS[0],TYPES=C.types,SITES=C.sites;
 const $=id=>document.getElementById(id);
 // ---------- climbing wall strip: unique per member, route in the type colour ----------
 function rng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}
@@ -199,12 +242,13 @@ function drawStrip(x,w,h,t,seed){
   // A bouldering wall seen straight on: plywood panels, the T-nut grid, holds bolted on the grid.
   // The member's own traverse (start tape -> top tape) is in the pass colour; the other problems stay muted.
   const R=rng(seed+'|'+t.id),light=lum(t.bg)>.6,S=h/144,sp=h/6;
+  if(C.scene==='overhang'){overhangScene(x,w,h,t,S);return}
   const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,t.bg);g.addColorStop(1,t.wall);x.fillStyle=g;x.fillRect(0,0,w,h);
   x.strokeStyle=light?'rgba(0,0,0,.07)':'rgba(255,255,255,.06)';x.lineWidth=Math.max(1,S);
   for(let i=1;i<4;i++){const px=Math.round(w*i/4)+.5;x.beginPath();x.moveTo(px,0);x.lineTo(px,h);x.stroke()}
   x.fillStyle=light?'rgba(0,0,0,.14)':'rgba(0,0,0,.38)';
   for(let r=0;r<6;r++)for(let c=0;c*sp<w;c++){x.beginPath();x.arc(c*sp+sp/2+(r%2)*sp/2,r*sp+sp/2,1.6*S,0,7);x.fill()}
-  if(st.climber){climberScene(x,w,h,t,R,S);return}
+  if(st.climber&&C.climber){climberScene(x,w,h,t,R,S);return}
   // a few muted holds of other problems, low on the left
   const mut=light?['#bdb6a7','#a8b6c6','#c9b2a6']:['#d9d4c8','#7f8fa6','#a88f84','#8ea08c'];
   for(let i=0;i<4;i++)hold(x,w*(.05+i*.075+R()*.03),h*(.66+R()*.24),h*(.04+R()*.03),mut[Math.floor(R()*mut.length)],R,.4);
@@ -218,6 +262,36 @@ function drawStrip(x,w,h,t,seed){
   tape(sx-sr*.75,Math.min(h-4*S,sy+sr*.95),-.55);tape(sx+sr*.75,Math.min(h-4*S,sy+sr*.95),.55);tape(tx,ty-tr*1.05,0);
   // quiet zone for the name (Wallet sets it top-left, very large)
   const v=x.createLinearGradient(0,0,0,h);v.addColorStop(0,t.bg+'cc');v.addColorStop(.38,t.bg+'55');v.addColorStop(.5,t.bg+'00');x.fillStyle=v;x.fillRect(0,0,w,h);
+}
+function overhangScene(x,w,h,t,S){
+  // The Grimper.ch card: a dark roof sweeping in from the top right, a climber hanging from its underside.
+  x.fillStyle=t.bg;x.fillRect(0,0,w,h);
+  // the roof keeps to the right: Wallet writes the member's name large on the left of this image
+  const A=[.70*w,0],B=[.745*w,.36*h],D=[.93*w,.70*h],E=[w,.34*h],cB=[.68*w,.24*h],cD=[.80*w,.42*h],cE=[.99*w,.55*h];
+  const roof=new Path2D();roof.moveTo(...A);roof.quadraticCurveTo(...cB,...B);roof.quadraticCurveTo(...cD,...D);roof.quadraticCurveTo(...cE,...E);roof.lineTo(w,0);roof.closePath();
+  x.save();x.shadowColor='rgba(0,0,0,.22)';x.shadowBlur=14*S;x.shadowOffsetX=-4*S;x.shadowOffsetY=8*S;x.fillStyle=t.rock;x.fill(roof);x.restore();
+  // a faint grain on the roof so it reads as rock, not a flat shape
+  x.save();x.clip(roof);const lightRock=lum(t.rock)>.6;
+  const g=x.createLinearGradient(w,0,.5*w,.6*h);g.addColorStop(0,lightRock?'rgba(0,0,0,.08)':'rgba(255,255,255,.10)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h);
+  x.restore();
+  // the gold star of the logo, small, on the roof
+  const star=(cx,cy,r,col)=>{x.save();x.translate(cx,cy);x.rotate(.26);x.fillStyle=col;x.beginPath();
+    for(let i=0;i<8;i++){const a=i*Math.PI/4,k=i%2?r*.36:r;x.lineTo(Math.cos(a)*k,Math.sin(a)*k)}x.closePath();x.fill();
+    x.fillStyle=t.rock;x.beginPath();x.arc(0,0,r*.2,0,7);x.fill();x.restore()};
+  star(.915*w,.16*h,.095*h,t.route);
+  // hands on two holds under the roof, body hanging free
+  const q=(P0,P1,P2,u)=>[(1-u)**2*P0[0]+2*(1-u)*u*P1[0]+u*u*P2[0],(1-u)**2*P0[1]+2*(1-u)*u*P1[1]+u*u*P2[1]];
+  const h1=q(B,cD,D,.12),h2=q(B,cD,D,.40);h1[1]+=.035*h;h2[1]+=.035*h;
+  for(const p of [h1,h2]){x.fillStyle=t.route;x.beginPath();x.ellipse(p[0],p[1]-.02*h,.045*h,.03*h,.5,0,7);x.fill()}
+  const col=t.rock,L=(a,b,lw)=>{x.lineWidth=lw;x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke()};
+  x.save();x.strokeStyle=col;x.fillStyle=col;x.lineCap='round';x.lineJoin='round';
+  const sh=[(h1[0]+h2[0])/2-.04*h,(h1[1]+h2[1])/2+.2*h],hip=[sh[0]-.07*h,sh[1]+.22*h];
+  L(h1,sh,.055*h);L(h2,sh,.055*h);                                   // arms
+  x.beginPath();x.arc(sh[0]+.005*h,sh[1]-.08*h,.06*h,0,7);x.fill(); // head between the arms
+  L(sh,hip,.11*h);                                                 // torso
+  const k1=[hip[0]-.13*h,hip[1]+.06*h],f1=[k1[0]-.01*h,k1[1]+.16*h];L(hip,k1,.075*h);L(k1,f1,.06*h);
+  const k2=[hip[0]+.09*h,hip[1]+.12*h],f2=[k2[0]+.14*h,k2[1]-.03*h];L(hip,k2,.075*h);L(k2,f2,.06*h);
+  x.restore();
 }
 function mix(a,b,k){const A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16),f=(s)=>Math.round(((A>>s)&255)*(1-k)+((B>>s)&255)*k);return`rgb(${f(16)},${f(8)},${f(0)})`}
 function climberScene(x,w,h,t,R,S){
@@ -270,7 +344,8 @@ async function cleanLogo(src){
   const bw=x1-x0+1,bh=y1-y0+1,k=Math.min(1,600/Math.max(bw,bh));const o=document.createElement('canvas');o.width=Math.round(bw*k);o.height=Math.round(bh*k);o.getContext('2d').drawImage(c,x0,y0,bw,bh,0,0,o.width,o.height);
   return o.toDataURL('image/png');
 }
-async function prepLogo(){st.logo=S.logo?await cleanLogo(S.logo).catch(()=>S.logo):'';st.logoImg=st.logo?await loadImg(st.logo).catch(()=>null):null;st.tint={};st.climber=climber();render()}
+const logoSrc=()=>(S.logos||{})[C.id]||'';
+async function prepLogo(){const src=logoSrc();st.logo=src?await cleanLogo(src).catch(()=>src):'';st.logoImg=st.logo?await loadImg(st.logo).catch(()=>null):null;st.tint={};st.climber=climber();render()}
 function climber(){ // keep only the blue figure of the logo, as a silhouette + its contact points
   const i=st.logoImg;if(!i)return null;const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);
   const d=x.getImageData(0,0,c.width,c.height),p=d.data;let x0=1e9,y0=1e9,x1=-1,y1=-1,n=0;
@@ -293,27 +368,32 @@ function tinted(col){ // one-colour version of the club logo, in the pass ink
 }
 const site=()=>SITES.find(x=>x.id===$('i-site').value)||SITES[0];
 const sites=()=>st.type.multi?SITES:[site()];
+const near=()=>C.nearAll?SITES:sites(); // halls that light up the card on the lock screen
 const siteName=()=>st.type.multi?'Toutes':site().name;
 async function geo(sv){ // address -> coordinates (OpenStreetMap), remembered on this device
   const cache=load('pg.geo')||{};if(cache[sv.adr])return cache[sv.adr];
-  try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ch&q='+encodeURIComponent(sv.adr));
-    const j=await r.json();if(!j[0])return null;const g={lat:+j[0].lat,lon:+j[0].lon};cache[sv.adr]=g;save('pg.geo',cache);return g}catch(e){return null}
+  const ask=async q=>{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ch&q='+encodeURIComponent(q));const j=await r.json();return j[0]?{lat:+j[0].lat,lon:+j[0].lon}:null};
+  try{let g=sv.ll||await ask(sv.adr);if(!g){await new Promise(r=>setTimeout(r,1100));g=await ask(`${C.name.replace('.ch','')} ${sv.name}`)} // no street number: the hall itself
+    if(!g)return null;cache[sv.adr]=g;save('pg.geo',cache);return g}catch(e){return null}
 }
 async function geoAll(list){const out=[];for(const v of list){const c=(load('pg.geo')||{})[v.adr];out.push(c||await geo(v));if(!c)await new Promise(r=>setTimeout(r,1100))}return out}
-const seedOf=()=>($('i-name').value.trim()||'totem')+'|'+st.qr;
-const st={qr:'',type:TYPES[0],cert:null,key:null,wwdr:null,pkpass:null,file:''};
-const S={club:'',logo:'',p12:'',p12name:'',wwdr:''};
+const seedOf=()=>($('i-name').value.trim()||C.id)+'|'+st.qr;
+const st={qr:'',fmt:'qr',src:'',type:TYPES[0],cert:null,key:null,wwdr:null,pkpass:null,file:''};
+const S={logos:{},p12:'',p12name:'',wwdr:''};
 const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 Object.assign(S,load('pg.set')||{});
+if(S.logo){S.logos=Object.assign({totem:S.logo},S.logos||{});delete S.logo;delete S.club;save('pg.set',S)} // older single-club settings
+S.logos=S.logos||{};
 let recent=load('pg.recent')||[];
+const shown=()=>recent.filter(r=>(r.club||'totem')===C.id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say=(t,err)=>{$('msg').textContent=t;$('msg').className='msg'+(err?' err':'')};
-const club=()=>S.club.trim()||'Totem';
+const club=()=>C.name;
 const fmtDate=v=>v?v.split('-').reverse().join('.'):'';
 
 // ---------- preview ----------
-function markSvg(c){return `<svg viewBox="0 0 52 52" width="28" height="28"><path d="${HOLD}" fill="${c}"/><circle cx="27" cy="24" r="4.5" fill="var(--pbg)"/></svg>`}
+function markSvg(c){return C.mark==='star'?`<svg viewBox="0 0 52 52" width="28" height="28"><path d="${STAR}" fill="${st.type.route||c}" transform="rotate(15 26 26)"/><circle cx="26" cy="26" r="4" fill="var(--pbg)"/></svg>`:C.mark==='cube'?`<svg viewBox="0 0 52 52" width="28" height="28"><path d="${CUBE}" fill="${c}"/><path d="M6 16l20 11 20-11M26 27v22" fill="none" stroke="var(--pbg)" stroke-width="3"/></svg>`:`<svg viewBox="0 0 52 52" width="28" height="28"><path d="${HOLD}" fill="${c}"/><circle cx="27" cy="24" r="4.5" fill="var(--pbg)"/></svg>`}
 function qrSvg(text){
   if(!window.qrcode)return '';
   qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
@@ -322,10 +402,27 @@ function qrSvg(text){
   for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c} ${r}h1v1h-1z`;
   return `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path d="${d}" fill="#000"/></svg>`;
 }
+// Preview of the entry code as Wallet will draw it. QR is drawn here; other codes by bwip-js (loaded on first need).
+let bwipLoading=null;
+function codeSvg(text,f){
+  if(f==='qr')return qrSvg(text);
+  if(!window.bwipjs){if(!bwipLoading)bwipLoading=loadScript('https://cdn.jsdelivr.net/npm/bwip-js@4.5.1/dist/bwip-js-min.js').then(render).catch(()=>{});return ''}
+  try{const opt={bcid:FMT[f].bwip,text,scale:3};if(FMT[f].d1)opt.height=14;
+    return bwipjs.toSVG(opt).replace('<svg ','<svg preserveAspectRatio="none" ').replace(/width="[^"]*" height="[^"]*"/,'')}
+  catch(e){return `<span class="alt">${esc(text)}</span>`}
+}
+function loadScript(src){return new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
+function setClub(id){
+  C=CLUBS.find(x=>x.id===id)||CLUBS[0];TYPES=C.types;SITES=C.sites;save('pg.club',C.id);
+  st.type=TYPES[0];if(!st.qr)st.fmt=C.code;
+  $('i-site').innerHTML=SITES.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+  const k=(load('pg.site')||{})[C.id];$('i-site').value=SITES.some(x=>x.id===k)?k:SITES[0].id;
+  document.title=`Pass ${C.name}`;prepLogo();
+}
 function render(){
   const t=st.type,c=$('card');
   c.style.setProperty('--pbg',t.bg);c.style.setProperty('--pfg',t.fg);c.style.setProperty('--plb',t.lb);
-  $('c-club').textContent=st.logoImg?'':club();$('t-club').textContent=club();
+  $('c-club').textContent=st.logoImg?'':(C.logoText||club());
   $('c-logo').innerHTML=st.logoImg?`<img alt="" src="${tinted(t.fg)}">`:markSvg(t.fg);
   $('c-type').textContent=t.label;$('c-site').textContent=siteName();$('c-site-l').textContent=t.multi?'Salles':'Salle';$('i-site').disabled=!!t.multi;
   {const cv=$('c-strip'),dpr=Math.min(3,window.devicePixelRatio||1),W=cv.clientWidth||340,H=cv.clientHeight||130;
@@ -333,74 +430,104 @@ function render(){
   const name=$('i-name').value.trim(),until=$('i-until').value;
   $('c-name').textContent=name||'Prénom Nom';
   $('c-until').textContent=fmtDate(until);$('c-until-w').hidden=!until;
-  const q=$('c-qr');
-  if(st.qr){const s=qrSvg(st.qr);q.className='qr';q.innerHTML=s||'';}else{q.className='qr empty';q.textContent='QR code'}
+  const q=$('c-qr'),F=FMT[st.fmt]||FMT.qr;
+  if(st.qr){q.className='qr'+(F.d1?' bar':F.wide?' wide':'');q.innerHTML=codeSvg(st.qr,st.fmt)+(F.d1?`<span class="alt">${esc(st.qr)}</span>`:'')}
+  else{q.className='qr empty'+(FMT[C.code].d1?' bar':'');q.textContent=FMT[C.code].d1?'Code-barres':'QR code'}
+  $('clubs').innerHTML=CLUBS.map(x=>`<button data-id="${x.id}" aria-pressed="${x===C}">${esc(x.name)}</button>`).join('');
+  $('fmt').innerHTML=Object.entries(FMT).map(([k,v])=>`<button data-f="${k}" aria-pressed="${k===st.fmt}">${v.label}</button>`).join('');
+  $('i-site').closest('div').hidden=SITES.length<2&&!t.multi;
+  const w=$('warn');w.hidden=!(st.qr&&st.src&&ZX[st.src]===undefined&&st.src!=='');w.textContent=w.hidden?'':`Carte en ${st.src.replace(/_/g,'-')} : Wallet ne l'affiche pas, le numéro est mis en Code 128. À tester une fois au lecteur.`;
   $('h1').className=st.qr?'done':'';$('h3').className=name?'done':'';
   $('b-go').disabled=!(st.qr&&name);
   $('b-set').classList.toggle('ok',!!(S.p12&&S.wwdr));
   $('types').innerHTML=TYPES.map(x=>`<button class="ty" data-id="${x.id}" aria-pressed="${x===t}"><i style="background:${x.bg}"></i>${esc(x.label)}</button>`).join('');
   $('out').classList.remove('on');
-  $('rec-box').hidden=!recent.length;
-  $('rec').innerHTML=recent.map((r,i)=>{const ty=TYPES.find(x=>x.id===r.type)||TYPES[0];return `<li data-i="${i}"><i style="background:${ty.bg}"></i><span>${esc(r.name)}</span><time>${esc(r.date)}</time></li>`}).join('');
+  $('rec-box').hidden=!shown().length;
+  $('rec').innerHTML=shown().map((r,i)=>{const ty=TYPES.find(x=>x.id===r.type)||TYPES[0];return `<li data-i="${i}"><i style="background:${ty.bg}"></i><span>${esc(r.name)}</span><time>${esc(r.date)}</time></li>`}).join('');
 }
 
-// ---------- QR import ----------
-function setQr(text,src){
-  st.qr=text;
+// ---------- card import: entry code + what is printed around it ----------
+function setCode(text,fmt,src){
+  st.qr=text;st.src=src||'';st.fmt=fmt||st.fmt||C.code;
   $('drop').classList.toggle('on',!!text);
-  $('d-t').textContent=text?'QR code lu':'Photo ou capture';
-  $('d-s').textContent=text?text.replace(/\s+/g,' ').slice(0,60):(src||"Importer l'image du QR");
+  $('d-t').textContent=text?(FMT[st.fmt].d1?'Code-barres lu':(FMT[st.fmt].label+' lu')):'Photo de la carte';
+  $('d-s').textContent=text?text.replace(/\s+/g,' ').slice(0,60):'Code, nom et date lus d’un coup';
   render();
 }
-// Read the date, the salle and the pass type written next to the QR (Passmate page)
+const savePref=(k,id,v)=>{const m=load(k);const o=(m&&typeof m==='object')?m:{};o[id]=v;save(k,o)};
+// Date, hall, pass type and member name printed on the card or the club page
 const MOIS={janv:1,jan:1,'févr':2,fevr:2,'fév':2,fev:2,mars:3,avr:4,mai:5,juin:6,juil:7,'août':8,aout:8,sept:9,sep:9,oct:10,nov:11,'déc':12,dec:12};
+const NOT=/totem|grimper|cube|escalade|bloc|pass|carte|membre|abonnement|valable|expire|annuel|semestre|entr[ée]e|journ[ée]e|salle|local|r[ée]seau|invitation|mois|propuls|vevey|lausanne|suisse|www|\d/i;
 function parseInfo(txt){
   const t=txt.toLowerCase().replace(/\s+/g,' '),out={};
   let m=t.match(/(\d{1,2})\s*(janv|jan|f[ée]vr?|mars|avr|mai|juin|juil|ao[uû]t|sept?|oct|nov|d[ée]c)[a-zéû.]*\s*(20\d{2})/);
   if(m){const k=Object.keys(MOIS).find(x=>m[2].normalize('NFC').startsWith(x));if(k)out.until=`${m[3]}-${String(MOIS[k]).padStart(2,'0')}-${m[1].padStart(2,'0')}`}
-  else if(m=t.match(/(\d{1,2})[./](\d{1,2})[./](20\d{2})/))out.until=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  else if(m=t.match(/(\d{1,2})[./-](\d{1,2})[./-](20\d{2})/))out.until=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  else if(m=t.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{2})\b/))out.until=`20${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
   const sv=SITES.find(x=>t.includes(x.name.toLowerCase()));if(sv)out.site=sv.id;
-  if(/10\s*entr/.test(t))out.type='dix';else if(/journ/.test(t))out.type='jour';else if(/annuel|local/.test(t))out.type='annuel';else if(/moniteur|staff/.test(t))out.type='staff';
+  const ty=TYPES.find(x=>t.includes(x.label.toLowerCase()));
+  if(ty)out.type=ty.id;else if(/10\s*entr/.test(t))out.type='dix';else if(/journ/.test(t))out.type='jour';else if(/semest/.test(t))out.type='semestre';else if(/annuel|local/.test(t))out.type='annuel';else if(/moniteur|staff/.test(t))out.type='staff';
+  if(out.type&&!TYPES.some(x=>x.id===out.type))delete out.type;
+  // name: a short line of 2–3 capitalised words, nothing else on it
+  for(const line of txt.split(/\n/)){const l=line.trim().replace(/\s+/g,' ');
+    if(!NOT.test(l)&&/^([A-ZÀ-Ý][a-zà-ÿ'’-]+|[A-ZÀ-Ý'’-]{2,})( ([A-ZÀ-Ý][a-zà-ÿ'’-]+|[A-ZÀ-Ý'’-]{2,})){1,2}$/.test(l)){out.name=l.toLowerCase().replace(/(^|[ '’-])(\p{L})/gu,(a,b,c)=>b+c.toUpperCase());break}}
   return out;
 }
 let ocrJob=0;
 async function readText(cv){
   const job=++ocrJob;
   try{
-    if(!window.Tesseract){$('d-s').textContent='Lecture de la date…';await new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
-    else $('d-s').textContent='Lecture de la date…';
+    $('d-s').textContent='Lecture de la carte…';
+    if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
     const r=await Tesseract.recognize(cv,'fra');if(job!==ocrJob)return;
     const info=parseInfo(r.data.text||''),got=[];
+    if(info.name&&!$('i-name').value.trim()){$('i-name').value=info.name;got.push(info.name)}
     if(info.until){$('i-until').value=info.until;got.push(fmtDate(info.until))}
-    if(info.site){$('i-site').value=info.site;save('pg.site',info.site);got.push(site().name)}
+    if(info.site){$('i-site').value=info.site;savePref('pg.site',C.id,info.site);got.push(site().name)}
     if(info.type){st.type=TYPES.find(x=>x.id===info.type)||st.type;got.push(st.type.label)}
     render();$('d-s').textContent=got.length?got.join(' · '):st.qr.replace(/\s+/g,' ').slice(0,60);
   }catch(e){if(job===ocrJob)$('d-s').textContent=st.qr.replace(/\s+/g,' ').slice(0,60)}
 }
+// Barcodes: ZXing reads every kind (QR, Code 128, EAN, Code 39, PDF417, Aztec…), straight or turned.
+let zxLoading=null;
+function zxDecode(cv){
+  const w=cv.width,h=cv.height,px=cv.getContext('2d').getImageData(0,0,w,h).data,g=new Uint8ClampedArray(w*h);
+  for(let i=0,j=0;j<g.length;i+=4,j++)g[j]=(px[i]*299+px[i+1]*587+px[i+2]*114)/1000;
+  const rd=new ZXing.MultiFormatReader(),hints=new Map();hints.set(ZXing.DecodeHintType.TRY_HARDER,true);rd.setHints(hints);
+  const res=rd.decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.RGBLuminanceSource(g,w,h))));
+  return {text:res.getText(),format:ZXing.BarcodeFormat[res.getBarcodeFormat()]};
+}
+function turned(cv){const o=document.createElement('canvas');o.width=cv.height;o.height=cv.width;const x=o.getContext('2d');x.translate(o.width,0);x.rotate(Math.PI/2);x.drawImage(cv,0,0);return o}
+function scaled(cv,k){const o=document.createElement('canvas');o.width=Math.round(cv.width*k);o.height=Math.round(cv.height*k);o.getContext('2d').drawImage(cv,0,0,o.width,o.height);return o}
+async function findCode(cv){
+  if(window.jsQR){const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height),q=jsQR(d.data,cv.width,cv.height,{inversionAttempts:'attemptBoth'});
+    if(q){let text=q.data;try{text=new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(q.binaryData))}catch(e){}return {text,format:'QR_CODE'}}}
+  if(!window.ZXing){$('d-s').textContent='Lecture du code-barres…';zxLoading=zxLoading||loadScript('https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js');await zxLoading}
+  for(const c of [cv,scaled(cv,.6),turned(cv),scaled(turned(cv),.6)]){try{return zxDecode(c)}catch(e){}}
+  return null;
+}
 async function readImage(file){
-  if(!window.jsQR){say('Lecteur QR pas encore chargé, réessaie.',1);return}
   const img=await createImageBitmap(file);
   const sc=Math.min(1,1800/Math.max(img.width,img.height));
   const cv=document.createElement('canvas');cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);
   const cx=cv.getContext('2d',{willReadFrequently:true});cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(img,0,0,cv.width,cv.height);
-  const d=cx.getImageData(0,0,cv.width,cv.height);
-  const code=jsQR(d.data,cv.width,cv.height,{inversionAttempts:'attemptBoth'});
-  if(!code){setQr('','Aucun QR trouvé — recadre l’image');say('Aucun QR code trouvé dans l’image.',1);return}
-  let text=code.data;
-  try{text=new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(code.binaryData))}catch(e){}
-  say('');$('i-txt').value=text;setQr(text);
+  const code=await findCode(cv);
+  if(!code){setCode('',C.code);$('d-s').textContent='Aucun code trouvé — recadre la photo';say('Aucun code trouvé dans l’image.',1);return}
+  const f=ZX[code.format]||(code.format==='DATA_MATRIX'?'qr':'code128');
+  say('');$('i-txt').value=code.text;setCode(code.text,f,code.format);
   readText(cv);
 }
 $('i-img').addEventListener('change',e=>{const f=e.target.files[0];if(f)readImage(f).catch(()=>say('Image illisible.',1));e.target.value=''});
-$('b-paste').addEventListener('click',()=>{const t=$('i-txt');t.hidden=!t.hidden;if(!t.hidden)t.focus()});
-$('i-txt').addEventListener('input',e=>setQr(e.target.value.replace(/\r\n/g,'\n')));
+$('b-paste').addEventListener('click',()=>{const t=$('manual');t.hidden=!t.hidden;if(!t.hidden)$('i-txt').focus()});
+$('i-txt').addEventListener('input',e=>setCode(e.target.value.replace(/\r\n/g,'\n'),st.fmt,''));
+$('fmt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.fmt=b.dataset.f;st.src='';setCode(st.qr,st.fmt,'')});
+$('clubs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.id===C.id)return;
+  $('i-txt').value='';$('i-name').value='';$('i-until').value='';st.qr='';setClub(b.dataset.id);setCode('',C.code,'')});
 $('types').addEventListener('click',e=>{const b=e.target.closest('.ty');if(!b)return;st.type=TYPES.find(x=>x.id===b.dataset.id);render()});
-$('i-site').innerHTML=SITES.map(x=>`<option value="${x.id}">${x.name}</option>`).join('');
-$('i-site').value=load('pg.site')||'vevey';
-$('i-site').addEventListener('change',e=>{save('pg.site',e.target.value);render()});
+$('i-site').addEventListener('change',e=>{savePref('pg.site',C.id,e.target.value);render()});
 ['i-name','i-until'].forEach(id=>$(id).addEventListener('input',render));
-$('rec').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const r=recent[+li.dataset.i];
-  st.type=TYPES.find(x=>x.id===r.type)||TYPES[0];$('i-name').value=r.name;if(r.site)$('i-site').value=r.site;$('i-until').value=r.until||'';$('i-txt').value=r.qr;setQr(r.qr);window.scrollTo({top:0,behavior:'smooth'})});
+$('rec').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const r=shown()[+li.dataset.i];
+  st.type=TYPES.find(x=>x.id===r.type)||TYPES[0];$('i-name').value=r.name;if(r.site)$('i-site').value=r.site;$('i-until').value=r.until||'';$('i-txt').value=r.qr;setCode(r.qr,r.fmt||'qr','');window.scrollTo({top:0,behavior:'smooth'})});
 
 // ---------- settings ----------
 const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
@@ -430,7 +557,7 @@ function setStatus(){
   else{p.textContent=(S.p12name||'Fichier chargé')+' · mot de passe requis';p.className=''}
   const w=$('s-wwdr-s');
   if(st.wwdr){w.textContent=(st.wwdr.subject.getField('OU')||{}).value?'Apple WWDR '+((st.wwdr.subject.getField('OU')||{}).value):'Certificat Apple chargé';w.className='ok'}
-  $('s-logo-s').textContent=S.logo?'Logo du club':'Prise d’escalade par défaut';
+  $('s-club').textContent=C.name;$('s-logo-s').textContent=logoSrc()?'Logo chargé':'Aucun · forme par défaut';
 }
 function tryUnlock(){
   st.cert=st.key=null;
@@ -438,13 +565,12 @@ function tryUnlock(){
   if(S.p12&&window.forge&&pwd){try{parseP12(pwd)}catch(e){$('s-p12-s').textContent=/password|MAC|Invalid/i.test(e.message)?'Mot de passe incorrect':e.message;$('s-p12-s').className='';return}}
   setStatus();
 }
-$('b-set').addEventListener('click',()=>{$('s-club').value=S.club;setStatus();$('dlg').showModal()});
-$('s-club').addEventListener('input',e=>{S.club=e.target.value;save('pg.set',S);render()});
+$('b-set').addEventListener('click',()=>{setStatus();$('dlg').showModal()});
 $('s-p12').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;S.p12=b64(await fileU8(f));S.p12name=f.name;save('pg.set',S);tryUnlock()});
 $('s-pwd').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('s-ok').click()}});
 $('s-wwdr').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;S.wwdr=b64(await fileU8(f));try{parseWwdr();save('pg.set',S)}catch(er){S.wwdr='';$('s-wwdr-s').textContent='Fichier non reconnu'}setStatus();render()});
-$('s-logo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.logo=r.result;save('pg.set',S);setStatus();prepLogo()};r.readAsDataURL(f)});
-$('s-forget').addEventListener('click',()=>{for(const k of Object.keys(S))S[k]='';$('s-pwd').value='';st.cert=st.key=st.wwdr=null;try{localStorage.removeItem('pg.set')}catch(e){}$('s-club').value='';setStatus();render()});
+$('s-logo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.logos[C.id]=r.result;save('pg.set',S);setStatus();prepLogo()};r.readAsDataURL(f)});
+$('s-forget').addEventListener('click',()=>{for(const k of Object.keys(S))S[k]='';S.logos={};$('s-pwd').value='';st.cert=st.key=st.wwdr=null;try{localStorage.removeItem('pg.set')}catch(e){}setStatus();prepLogo()});
 $('s-ok').addEventListener('click',()=>{
   tryUnlock();
   if(st.pending&&S.p12&&!st.cert){$('s-pwd').select();return} // wrong password: stay, the status line says so
@@ -459,7 +585,11 @@ async function png(w,h,draw){const c=document.createElement('canvas');c.width=w;
   const b=await new Promise(r=>c.toBlob(r,'image/png'));return new Uint8Array(await b.arrayBuffer())}
 async function images(t){
   const logo=st.logoImg?await loadImg(tinted(t.fg)):null;
-  const mark=(x,w,h,pad,col,hole)=>{const s=Math.min(w,h)-pad*2;x.save();x.translate((w-s)/2,(h-s)/2);x.scale(s/52,s/52);x.fillStyle=col;x.fill(new Path2D(HOLD));x.fillStyle=hole;x.beginPath();x.arc(27,24,4.5,0,7);x.fill();x.restore()};
+  const mark=(x,w,h,pad,col,hole)=>{const s=Math.min(w,h)-pad*2;x.save();x.translate((w-s)/2,(h-s)/2);x.scale(s/52,s/52);
+    if(C.mark==='star'){x.translate(26,26);x.rotate(.26);x.translate(-26,-26);x.fillStyle=t.route;x.fill(new Path2D(STAR));x.fillStyle=hole;x.beginPath();x.arc(26,26,4,0,7);x.fill()}
+    else if(C.mark==='cube'){x.fillStyle=col;x.fill(new Path2D(CUBE));x.strokeStyle=hole;x.lineWidth=3;x.stroke(new Path2D('M6 16l20 11 20-11M26 27v22'))}
+    else{x.fillStyle=col;x.fill(new Path2D(HOLD));x.fillStyle=hole;x.beginPath();x.arc(27,24,4.5,0,7);x.fill()}
+    x.restore()};
   const fit=(x,w,h,pad)=>{const r=Math.min((w-pad*2)/logo.width,(h-pad*2)/logo.height);const iw=logo.width*r,ih=logo.height*r;x.drawImage(logo,(w-iw)/2,(h-ih)/2,iw,ih)};
   const out={};
   for(const k of [1,2,3]){
@@ -477,13 +607,13 @@ function passJson(t,geos){
   const ascii=/^[\x00-\x7f]*$/.test(st.qr);
   const p={formatVersion:1,passTypeIdentifier:st.passTypeId,teamIdentifier:st.teamId,
     serialNumber:(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)),
-    organizationName:club(),description:`${club()} — ${t.label}`,logoText:st.logoImg?undefined:club(),
+    organizationName:club(),description:`${club()} — ${t.label}`,logoText:st.logoImg?undefined:(C.logoText||club()),
     backgroundColor:rgb(t.bg),foregroundColor:rgb(t.fg),labelColor:rgb(t.lb),sharingProhibited:true,
-    barcodes:[{format:'PKBarcodeFormatQR',message:st.qr,messageEncoding:ascii?'iso-8859-1':'utf-8'}],
+    barcodes:[Object.assign({format:FMT[st.fmt].pk,message:st.qr,messageEncoding:(ascii||FMT[st.fmt].d1)?'iso-8859-1':'utf-8'},FMT[st.fmt].d1?{altText:st.qr}:{})],
     storeCard:{headerFields:[{key:'type',label:'PASS',value:t.label}],primaryFields:[{key:'name',label:'MEMBRE',value:name}],secondaryFields:sec,
-      backFields:[{key:'use',label:'Entrée',value:'Présentez ce code au lecteur à l’entrée.'},{key:'club',label:'Club',value:club()},...list.map(v=>({key:'adr-'+v.id,label:`${club()} ${v.name}`,value:v.adr})),{key:'web',label:'Site',value:'https://www.totem.ch',attributedValue:'<a href="https://www.totem.ch">totem.ch</a>'}]}};
+      backFields:[{key:'use',label:'Entrée',value:'Présentez ce code au lecteur à l’entrée.'},{key:'club',label:'Club',value:club()},...near().map(v=>({key:'adr-'+v.id,label:`${club()} ${v.name}`,value:v.adr})),{key:'web',label:'Site',value:C.web,attributedValue:`<a href="${C.web}">${C.web.replace(/^https?:\/\/(www\.)?/,'')}</a>`}]}};
   if(until)p.expirationDate=`${until}T23:59:59+01:00`;
-  const locs=list.map((v,i)=>geos[i]&&{latitude:geos[i].lat,longitude:geos[i].lon,relevantText:`Bonne séance à ${club()} ${v.name}`}).filter(Boolean);
+  const locs=near().map((v,i)=>geos[i]&&{latitude:geos[i].lat,longitude:geos[i].lon,relevantText:NEAR}).filter(Boolean);
   if(locs.length)p.locations=locs;
   return p;
 }
@@ -493,7 +623,7 @@ async function build(){
   if(!st.wwdr)parseWwdr();
   if(!st.cert){tryUnlock();if(!st.cert){st.pending=true;$('b-set').click();$('s-pwd').focus();throw {quiet:true}}}
   const t=st.type,files=await images(t);
-  files['pass.json']=new TextEncoder().encode(JSON.stringify(passJson(t,await geoAll(sites())),null,1));
+  files['pass.json']=new TextEncoder().encode(JSON.stringify(passJson(t,await geoAll(near())),null,1));
   const raw=u8=>{let r='';for(let i=0;i<u8.length;i+=0x4000)r+=String.fromCharCode.apply(null,u8.subarray(i,i+0x4000));return r},manifest={};
   for(const [n,u8] of Object.entries(files)){const md=forge.md.sha1.create();md.update(raw(u8));manifest[n]=md.digest().toHex()}
   const mstr=JSON.stringify(manifest);files['manifest.json']=new TextEncoder().encode(mstr);
@@ -511,8 +641,8 @@ $('b-go').addEventListener('click',async()=>{
   try{
     st.pkpass=await build();
     st.file=($('i-name').value.trim().normalize('NFD').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'')||'pass')+'.pkpass';
-    const r={name:$('i-name').value.trim(),until:$('i-until').value,type:st.type.id,site:$('i-site').value,qr:st.qr,date:new Date().toLocaleDateString('fr-CH')};
-    recent=[r,...recent.filter(x=>!(x.name===r.name&&x.type===r.type))].slice(0,12);save('pg.recent',recent);
+    const r={club:C.id,fmt:st.fmt,name:$('i-name').value.trim(),until:$('i-until').value,type:st.type.id,site:$('i-site').value,qr:st.qr,date:new Date().toLocaleDateString('fr-CH')};
+    recent=[r,...recent.filter(x=>!(x.name===r.name&&x.type===r.type&&(x.club||'totem')===r.club))].slice(0,30);save('pg.recent',recent);
     render();say('Carte prête');$('out').classList.add('on');
   }catch(e){if(e&&e.quiet)say('');else say(e.message||'Erreur',1)}
   b.disabled=!(st.qr&&$('i-name').value.trim());
@@ -521,6 +651,7 @@ $('b-dl').addEventListener('click',()=>{if(!st.pkpass)return;const u=URL.createO
 $('b-share').addEventListener('click',async()=>{if(!st.pkpass)return;const f=new File([st.pkpass],st.file,{type:'application/vnd.apple.pkpass'});
   try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:club()});else{say('Partage indisponible ici — utilise Ajouter à Wallet.',1)}}catch(e){}});
 
+setClub(load('pg.club')||'totem');st.fmt=C.code;
 render();
 window.addEventListener('load',()=>{try{parseWwdr()}catch(e){}setStatus();prepLogo()});
 }
