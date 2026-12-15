@@ -171,7 +171,7 @@ dialog::backdrop{background:rgba(10,12,11,.55)}
 {
 // One entry per club. Each club: its passes (one colour per type), its halls, its entry code.
 // code: the symbology its readers expect (qr | code128 | pdf417 | aztec).
-// Lock-screen message near a hall: same for every club, no address, no e-mail.
+// Lock-screen message near a hall: « Bienvenue à <club> <salle> », no address, no e-mail.
 const NEAR='Ta carte est prête. Bonne grimpe !';
 const CLUBS=[
  {id:'totem',name:'Totem',web:'https://www.totem.ch',code:'qr',climber:true,mark:'hold',nearAll:true,
@@ -706,7 +706,8 @@ function passJson(t,geos){
     storeCard:{headerFields:[{key:'type',label:'PASS',value:t.label}],primaryFields:[{key:'name',label:'MEMBRE',value:name}],secondaryFields:sec,
       backFields:[{key:'use',label:'Entrée',value:'Présentez ce code au lecteur à l’entrée.'},{key:'club',label:'Club',value:club()},...near().map(v=>({key:'adr-'+v.id,label:`${club()} ${v.name}`,value:v.adr})),{key:'web',label:'Site',value:C.web,attributedValue:`<a href="${C.web}">${C.web.replace(/^https?:\/\/(www\.)?/,'')}</a>`}]}};
   if(until)p.expirationDate=`${until}T23:59:59+01:00`;
-  const locs=near().map((v,i)=>geos[i]&&{latitude:geos[i].lat,longitude:geos[i].lon,relevantText:NEAR}).filter(Boolean);
+  const hi=v=>C.id==='cube'?'Bienvenue au Cube':`Bienvenue à ${C.name} ${v.name}`;
+  const locs=near().map((v,i)=>geos[i]&&{latitude:geos[i].lat,longitude:geos[i].lon,relevantText:hi(v)}).filter(Boolean);
   if(locs.length)p.locations=locs;
   return p;
 }
