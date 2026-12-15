@@ -140,6 +140,7 @@ dialog::backdrop{background:rgba(10,12,11,.55)}
 .dl{padding:22px}
 .dl h2{margin:0 0 4px;font-size:22px;letter-spacing:-.01em}
 .dl p{margin:0 0 18px;color:var(--mute);font-size:14px}
+.rem{display:flex!important;align-items:center;gap:10px;min-height:44px;font-size:15px!important;color:var(--ink)!important}.rem input{width:22px!important;height:22px!important;margin:0!important;accent-color:var(--ink)}
 .row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .row>div{flex:1}
 .row b{display:block;font-size:15px}
@@ -155,10 +156,10 @@ dialog::backdrop{background:rgba(10,12,11,.55)}
 </style>
 <dialog id="dlg"><div class="dl">
   <h2>Réglages</h2>
-  <p>Restent sur cet appareil. Le mot de passe n'est jamais enregistré.</p>
+  <p>Tout reste sur cet appareil, rien n'est envoyé.</p>
   <div class="row"><div><b>Logo <span id="s-club"></span></b><em id="s-logo-s">Prise d'escalade par défaut</em></div><label class="pick">Choisir<input type="file" id="s-logo" accept="image/png,image/jpeg,image/svg+xml"></label></div>
   <div class="row"><div><b>Certificat du pass (.p12)</b><em id="s-p12-s">Aucun</em></div><label class="pick">Choisir<input type="file" id="s-p12" accept=".p12,.pfx,application/x-pkcs12"></label></div>
-  <div class="f"><div class="w"><label for="s-pwd">Mot de passe du .p12</label><input id="s-pwd" type="password" autocomplete="off"></div></div>
+  <div class="f"><div class="w"><label for="s-pwd">Mot de passe du .p12</label><input id="s-pwd" type="password" autocomplete="off"></div><label class="w rem"><input type="checkbox" id="s-rem" checked> Retenir sur cet appareil</label></div>
   <div class="row"><div><b>Apple WWDR G4 (.cer)</b><em id="s-wwdr-s">Aucun · <a href="https://www.apple.com/certificateauthority/AppleWWDRCAG4.cer">télécharger chez Apple</a></em></div><label class="pick">Choisir<input type="file" id="s-wwdr" accept=".cer,.pem,.crt"></label></div>
   <div class="end"><button id="s-forget">Tout effacer</button><button class="pri" id="s-ok">OK</button></div>
 </div></dialog>
@@ -655,15 +656,16 @@ function setStatus(){
 function tryUnlock(){
   st.cert=st.key=null;
   const pwd=$('s-pwd').value;
-  if(S.p12&&window.forge&&pwd){try{parseP12(pwd)}catch(e){$('s-p12-s').textContent=/password|MAC|Invalid/i.test(e.message)?'Mot de passe incorrect':e.message;$('s-p12-s').className='';return}}
+  if(S.p12&&window.forge&&pwd){try{parseP12(pwd);try{$('s-rem').checked?localStorage.setItem('pg.pwd',pwd):localStorage.removeItem('pg.pwd')}catch(e){}}catch(e){$('s-p12-s').textContent=/password|MAC|Invalid/i.test(e.message)?'Mot de passe incorrect':e.message;$('s-p12-s').className='';return}}
   setStatus();
 }
 $('b-set').addEventListener('click',()=>{setStatus();$('dlg').showModal()});
 $('s-p12').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;S.p12=b64(await fileU8(f));S.p12name=f.name;save('pg.set',S);tryUnlock()});
+$('s-rem').addEventListener('change',e=>{if(!e.target.checked)try{localStorage.removeItem('pg.pwd')}catch(er){}});
 $('s-pwd').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('s-ok').click()}});
 $('s-wwdr').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;S.wwdr=b64(await fileU8(f));try{parseWwdr();save('pg.set',S)}catch(er){S.wwdr='';$('s-wwdr-s').textContent='Fichier non reconnu'}setStatus();render()});
 $('s-logo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.logos[C.id]=r.result;save('pg.set',S);setStatus();prepLogo()};r.readAsDataURL(f)});
-$('s-forget').addEventListener('click',()=>{for(const k of Object.keys(S))S[k]='';S.logos={};$('s-pwd').value='';st.cert=st.key=st.wwdr=null;try{localStorage.removeItem('pg.set')}catch(e){}setStatus();prepLogo()});
+$('s-forget').addEventListener('click',()=>{try{localStorage.removeItem('pg.pwd')}catch(e){}for(const k of Object.keys(S))S[k]='';S.logos={};$('s-pwd').value='';st.cert=st.key=st.wwdr=null;try{localStorage.removeItem('pg.set')}catch(e){}setStatus();prepLogo()});
 $('s-ok').addEventListener('click',()=>{
   tryUnlock();
   if(st.pending&&S.p12&&!st.cert){$('s-pwd').select();return} // wrong password: stay, the status line says so
@@ -747,7 +749,7 @@ $('b-share').addEventListener('click',async()=>{if(!st.pkpass)return;const f=new
 
 setClub(load('pg.club')||'totem');st.fmt=C.code;
 render();
-window.addEventListener('load',()=>{try{parseWwdr()}catch(e){}setStatus();prepLogo()});
+window.addEventListener('load',()=>{try{parseWwdr()}catch(e){}try{const pw=localStorage.getItem('pg.pwd');if(pw){$('s-pwd').value=pw;tryUnlock()}}catch(e){}setStatus();prepLogo()});
 }
 </script>
 </body>
