@@ -198,7 +198,7 @@ const CLUBS=[
   sites:[
   {id:'beaulieu',name:'Lausanne-Beaulieu',adr:'Avenue des Bergières 10, 1004 Lausanne'},
   {id:'echandens',name:'Echandens',adr:'Route de la Venoge 3G, 1026 Echandens'},
-  {id:'villeneuve',name:'Villeneuve',adr:'Zone Industrielle D107, 1844 Villeneuve'},
+  {id:'villeneuve',name:'Villeneuve',adr:'Zone Industrielle D107, 1844 Villeneuve',q:'Rocville, Villeneuve'},
   {id:'givisiez',name:'Givisiez',adr:'Route Henri-Stephan 12, 1762 Givisiez'},
   {id:'fribourg',name:'Fribourg',adr:'Avenue du Midi 4, 1700 Fribourg'},
   {id:'satigny',name:'Meyrin-Satigny',adr:'Rue du Pré-de-la-Fontaine 8A, 1242 Satigny'}]},
@@ -373,7 +373,7 @@ const siteName=()=>st.type.multi?'Toutes':site().name;
 async function geo(sv){ // address -> coordinates (OpenStreetMap), remembered on this device
   const cache=load('pg.geo')||{};if(cache[sv.adr])return cache[sv.adr];
   const ask=async q=>{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ch&q='+encodeURIComponent(q));const j=await r.json();return j[0]?{lat:+j[0].lat,lon:+j[0].lon}:null};
-  try{let g=sv.ll||await ask(sv.adr);if(!g){await new Promise(r=>setTimeout(r,1100));g=await ask(`${C.name.replace('.ch','')} ${sv.name}`)} // no street number: the hall itself
+  try{let g=sv.ll||await ask(sv.adr);if(!g&&sv.q){await new Promise(r=>setTimeout(r,1100));g=await ask(sv.q)}if(!g){await new Promise(r=>setTimeout(r,1100));g=await ask(`${C.name.replace('.ch','')} ${sv.name}`)} // no street number: the hall itself
     if(!g)return null;cache[sv.adr]=g;save('pg.geo',cache);return g}catch(e){return null}
 }
 async function geoAll(list){const out=[];for(const v of list){const c=(load('pg.geo')||{})[v.adr];out.push(c||await geo(v));if(!c)await new Promise(r=>setTimeout(r,1100))}return out}
@@ -454,6 +454,10 @@ function setCode(text,fmt,src){
   $('d-s').textContent=text?text.replace(/\s+/g,' ').slice(0,60):'Code, nom et date lus d’un coup';
   render();
 }
+// Which club issued this card: from the code itself (Totem's QR is a totem.ch link), then from the printed words
+function clubFrom(code,text){const s=((code||'')+' '+(text||'')).toLowerCase();
+  if(/totem|passmate/.test(s))return 'totem';if(/grimper|rocspot|bloczone|le hangar/.test(s))return 'grimper';if(/le\s*cube|lecube/.test(s))return 'cube';return null}
+function useClub(id){if(!id||id===C.id)return false;setClub(id);st.fmt=st.src?(ZX[st.src]||'code128'):C.code;return true}
 const savePref=(k,id,v)=>{const m=load(k);const o=(m&&typeof m==='object')?m:{};o[id]=v;save(k,o)};
 // Date, hall, pass type and member name printed on the card or the club page
 const MOIS={janv:1,jan:1,'févr':2,fevr:2,'fév':2,fev:2,mars:3,avr:4,mai:5,juin:6,juil:7,'août':8,aout:8,sept:9,sep:9,oct:10,nov:11,'déc':12,dec:12};
@@ -464,7 +468,7 @@ function parseInfo(txt){
   if(m){const k=Object.keys(MOIS).find(x=>m[2].normalize('NFC').startsWith(x));if(k)out.until=`${m[3]}-${String(MOIS[k]).padStart(2,'0')}-${m[1].padStart(2,'0')}`}
   else if(m=t.match(/(\d{1,2})[./-](\d{1,2})[./-](20\d{2})/))out.until=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
   else if(m=t.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{2})\b/))out.until=`20${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
-  const sv=SITES.find(x=>t.includes(x.name.toLowerCase()));if(sv)out.site=sv.id;
+  const sv=SITES.find(x=>t.includes(x.name.toLowerCase()))||SITES.find(x=>x.name.toLowerCase().split(/[- ]/).some(w=>w.length>=5&&t.includes(w)));if(sv)out.site=sv.id;
   const ty=TYPES.find(x=>t.includes(x.label.toLowerCase()));
   if(ty)out.type=ty.id;else if(/10\s*entr/.test(t))out.type='dix';else if(/journ/.test(t))out.type='jour';else if(/semest/.test(t))out.type='semestre';else if(/annuel|local/.test(t))out.type='annuel';else if(/moniteur|staff/.test(t))out.type='staff';
   if(out.type&&!TYPES.some(x=>x.id===out.type))delete out.type;
@@ -480,7 +484,7 @@ async function readText(cv){
     $('d-s').textContent='Lecture de la carte…';
     if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
     const r=await Tesseract.recognize(cv,'fra');if(job!==ocrJob)return;
-    const info=parseInfo(r.data.text||''),got=[];
+    useClub(clubFrom(st.qr,r.data.text));const info=parseInfo(r.data.text||''),got=[C.name];
     if(info.name&&!$('i-name').value.trim()){$('i-name').value=info.name;got.push(info.name)}
     if(info.until){$('i-until').value=info.until;got.push(fmtDate(info.until))}
     if(info.site){$('i-site').value=info.site;savePref('pg.site',C.id,info.site);got.push(site().name)}
@@ -514,7 +518,7 @@ async function readImage(file){
   const code=await findCode(cv);
   if(!code){setCode('',C.code);$('d-s').textContent='Aucun code trouvé — recadre la photo';say('Aucun code trouvé dans l’image.',1);return}
   const f=ZX[code.format]||(code.format==='DATA_MATRIX'?'qr':'code128');
-  say('');$('i-txt').value=code.text;setCode(code.text,f,code.format);
+  say('');$('i-txt').value=code.text;useClub(clubFrom(code.text,''));setCode(code.text,f,code.format);
   readText(cv);
 }
 $('i-img').addEventListener('change',e=>{const f=e.target.files[0];if(f)readImage(f).catch(()=>say('Image illisible.',1));e.target.value=''});
