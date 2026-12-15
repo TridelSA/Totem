@@ -174,7 +174,7 @@ dialog::backdrop{background:rgba(10,12,11,.55)}
 // Lock-screen message near a hall: same for every club, no address, no e-mail.
 const NEAR='Ta carte est prête. Bonne grimpe !';
 const CLUBS=[
- {id:'totem',name:'Totem',web:'https://www.totem.ch',code:'qr',climber:true,mark:'hold',
+ {id:'totem',name:'Totem',web:'https://www.totem.ch',code:'qr',climber:true,mark:'hold',nearAll:true,
   types:[
   {id:'annuel',label:'Local annuel',bg:'#22357a',fg:'#ffffff',lb:'#aebbe8',wall:'#2d4392',route:'#fccd34'},
   {id:'reseau',label:'Réseau',multi:true,bg:'#0f1630',fg:'#f4f1e8',lb:'#8f9ac0',wall:'#1a2550',route:'#fccd34'},
@@ -182,11 +182,11 @@ const CLUBS=[
   {id:'jour',label:'Journée',bg:'#fccd34',fg:'#1f2b5c',lb:'#7d6514',wall:'#f4c21d',route:'#3b52a2'},
   {id:'staff',label:'Moniteur',bg:'#1c1f1d',fg:'#f5f2ea',lb:'#9aa198',wall:'#2b302d',route:'#fccd34'}],
   sites:[
-  {id:'vevey',name:'Vevey',adr:'Avenue du Général-Guisan 60, 1800 Vevey'},
-  {id:'gland',name:'Gland',adr:'Avenue du Mont-Blanc 38, 1196 Gland'},
-  {id:'ecublens',name:'Ecublens',adr:'Chemin de Verney 5, 1024 Ecublens',kind:'voie'},
-  {id:'versoix',name:'Versoix',adr:'Chemin de la Scie 2, 1290 Versoix'},
-  {id:'meyrin',name:'Meyrin',adr:'Rue Emma-Kammacher 7, 1217 Meyrin'}]},
+  {id:'vevey',name:'Vevey',adr:'Avenue du Général-Guisan 60, 1800 Vevey',ll:{lat:46.46677,lon:6.83697}},
+  {id:'gland',name:'Gland',adr:'Avenue du Mont-Blanc 38, 1196 Gland',ll:{lat:46.41394,lon:6.27323}},
+  {id:'ecublens',name:'Ecublens',adr:'Chemin de Verney 5B, 1024 Ecublens',kind:'voie',ll:{lat:46.51679,lon:6.54826}},
+  {id:'versoix',name:'Versoix',adr:'Chemin de la Scie 2 (1er étage Migros), 1290 Versoix',ll:{lat:46.27508,lon:6.16737}},
+  {id:'meyrin',name:'Meyrin',adr:'Rue Emma-Kammacher 5B, 1217 Meyrin',ll:{lat:46.22222,lon:6.07318}}]},
  // Grimper.ch: the member card — white card, black overhang, a climber hanging under it, gold star.
  // nearAll: every hall goes on the lock screen, whatever hall is printed on the card.
  {id:'grimper',name:'Grimper.ch',logoText:'GRIMPER.CH',web:'https://www.grimper.ch',code:'code128',mark:'star',scene:'grimper',nearAll:true,
@@ -196,19 +196,19 @@ const CLUBS=[
   {id:'dix',label:'10 entrées',bg:'#e3a23b',fg:'#141414',lb:'#6e4c14',rock:'#141414',route:'#ffffff'},
   {id:'staff',label:'Moniteur',bg:'#2c2c2a',fg:'#ffffff',lb:'#a5a59f',rock:'#e3a23b',route:'#ffffff'}],
   sites:[
-  {id:'beaulieu',name:'Lausanne-Beaulieu',adr:'Avenue des Bergières 10, 1004 Lausanne'},
-  {id:'echandens',name:'Echandens',adr:'Route de la Venoge 3G, 1026 Echandens',kind:'voie'},
-  {id:'villeneuve',name:'Villeneuve',adr:'Zone Industrielle D107, 1844 Villeneuve',q:'Rocville, Villeneuve',kind:'voie'},
-  {id:'givisiez',name:'Givisiez',adr:'Route Henri-Stephan 12, 1762 Givisiez'},
-  {id:'fribourg',name:'Fribourg',adr:'Avenue du Midi 4, 1700 Fribourg'},
-  {id:'satigny',name:'Meyrin-Satigny',adr:'Rue du Pré-de-la-Fontaine 8A, 1242 Satigny',kind:'voie'}]},
+  {id:'beaulieu',name:'Lausanne-Beaulieu',adr:'Halles nord, Avenue des Bergières 10, 1004 Lausanne',ll:{lat:46.52923,lon:6.6247}},
+  {id:'echandens',name:'Echandens',adr:'Route de la Venoge 3G, 1026 Echandens',kind:'voie',ll:{lat:46.53811,lon:6.54844}},
+  {id:'villeneuve',name:'Villeneuve',adr:'Centre commercial Rocville, ZI D 107, 1844 Villeneuve',kind:'voie',ll:{lat:46.38646,lon:6.93062}},
+  {id:'givisiez',name:'Givisiez',adr:'Route Henri-Stephan 12, 1762 Givisiez',ll:{lat:46.81602,lon:7.12333}},
+  {id:'fribourg',name:'Fribourg',adr:'Avenue du Midi 4, 1700 Fribourg',ll:{lat:46.7996,lon:7.14805}},
+  {id:'satigny',name:'Meyrin-Satigny',adr:'Rue du Pré-de-la-Fontaine 8A, 1242 Satigny',kind:'voie',ll:{lat:46.22456,lon:6.05333}}]},
  {id:'cube',name:'Le Cube',web:'https://www.lecube.ch',code:'code128',mark:'cube',scene:'cube',
   types:[
   {id:'annuel',label:'Annuel',bg:'#151515',fg:'#ffffff',lb:'#a3a3a3',wall:'#222222',route:'#ffffff'},
   {id:'dix',label:'10 entrées',bg:'#f2f2f0',fg:'#151515',lb:'#86867f',wall:'#e3e3df',route:'#151515'},
   {id:'jour',label:'Journée',bg:'#ffffff',fg:'#151515',lb:'#8f8f8a',wall:'#efefec',route:'#151515'},
   {id:'staff',label:'Moniteur',bg:'#3b3b3b',fg:'#ffffff',lb:'#b0b0b0',wall:'#464646',route:'#ffffff'}],
-  sites:[{id:'mont',name:'Le Mont-sur-Lausanne',adr:'Chemin du Rionzi 52A, 1052 Le Mont-sur-Lausanne'}]}
+  sites:[{id:'mont',name:'Le Mont-sur-Lausanne',adr:'Chemin du Rionzi 52A, 1052 Le Mont-sur-Lausanne',ll:{lat:46.54317,lon:6.62947}}]}
 ];
 // Entry codes Wallet can show, and what to show when the card carries another kind
 const FMT={qr:{pk:'PKBarcodeFormatQR',bwip:'qrcode',label:'QR'},code128:{pk:'PKBarcodeFormatCode128',bwip:'code128',label:'Code 128',d1:true},
@@ -460,12 +460,12 @@ const sites=()=>st.type.multi?SITES:[site()];
 const near=()=>C.nearAll?SITES:sites(); // halls that light up the card on the lock screen
 const siteName=()=>st.type.multi?'Toutes':site().name;
 async function geo(sv){ // address -> coordinates (OpenStreetMap), remembered on this device
-  const cache=load('pg.geo')||{};if(cache[sv.adr])return cache[sv.adr];
+  if(sv.ll)return sv.ll;const cache=load('pg.geo')||{};if(cache[sv.adr])return cache[sv.adr];
   const ask=async q=>{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ch&q='+encodeURIComponent(q));const j=await r.json();return j[0]?{lat:+j[0].lat,lon:+j[0].lon}:null};
   try{let g=sv.ll||await ask(sv.adr);if(!g&&sv.q){await new Promise(r=>setTimeout(r,1100));g=await ask(sv.q)}if(!g){await new Promise(r=>setTimeout(r,1100));g=await ask(`${C.name.replace('.ch','')} ${sv.name}`)} // no street number: the hall itself
     if(!g)return null;cache[sv.adr]=g;save('pg.geo',cache);return g}catch(e){return null}
 }
-async function geoAll(list){const out=[];for(const v of list){const c=(load('pg.geo')||{})[v.adr];out.push(c||await geo(v));if(!c)await new Promise(r=>setTimeout(r,1100))}return out}
+async function geoAll(list){const out=[];for(const v of list){const c=v.ll||(load('pg.geo')||{})[v.adr];out.push(c||await geo(v));if(!c)await new Promise(r=>setTimeout(r,1100))}return out}
 const seedOf=()=>($('i-name').value.trim()||C.id)+'|'+st.qr;
 const st={qr:'',fmt:'qr',src:'',type:TYPES[0],cert:null,key:null,wwdr:null,pkpass:null,file:''};
 const S={logos:{},p12:'',p12name:'',wwdr:''};
