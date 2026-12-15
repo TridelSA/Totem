@@ -184,12 +184,12 @@ const CLUBS=[
   sites:[
   {id:'vevey',name:'Vevey',adr:'Avenue du Général-Guisan 60, 1800 Vevey'},
   {id:'gland',name:'Gland',adr:'Avenue du Mont-Blanc 38, 1196 Gland'},
-  {id:'ecublens',name:'Ecublens',adr:'Chemin de Verney 5, 1024 Ecublens'},
+  {id:'ecublens',name:'Ecublens',adr:'Chemin de Verney 5, 1024 Ecublens',kind:'voie'},
   {id:'versoix',name:'Versoix',adr:'Chemin de la Scie 2, 1290 Versoix'},
   {id:'meyrin',name:'Meyrin',adr:'Rue Emma-Kammacher 7, 1217 Meyrin'}]},
  // Grimper.ch: the member card — white card, black overhang, a climber hanging under it, gold star.
  // nearAll: every hall goes on the lock screen, whatever hall is printed on the card.
- {id:'grimper',name:'Grimper.ch',logoText:'GRIMPER.CH',web:'https://www.grimper.ch',code:'code128',mark:'star',scene:'overhang',nearAll:true,
+ {id:'grimper',name:'Grimper.ch',logoText:'GRIMPER.CH',web:'https://www.grimper.ch',code:'code128',mark:'star',scene:'grimper',nearAll:true,
   types:[
   {id:'membre',label:'Membre',bg:'#ffffff',fg:'#141414',lb:'#8a8a84',rock:'#141414',route:'#e3a23b'},
   {id:'annuel',label:'Annuel',bg:'#141414',fg:'#ffffff',lb:'#9b9b95',rock:'#ffffff',route:'#e3a23b'},
@@ -197,12 +197,12 @@ const CLUBS=[
   {id:'staff',label:'Moniteur',bg:'#2c2c2a',fg:'#ffffff',lb:'#a5a59f',rock:'#e3a23b',route:'#ffffff'}],
   sites:[
   {id:'beaulieu',name:'Lausanne-Beaulieu',adr:'Avenue des Bergières 10, 1004 Lausanne'},
-  {id:'echandens',name:'Echandens',adr:'Route de la Venoge 3G, 1026 Echandens'},
-  {id:'villeneuve',name:'Villeneuve',adr:'Zone Industrielle D107, 1844 Villeneuve',q:'Rocville, Villeneuve'},
+  {id:'echandens',name:'Echandens',adr:'Route de la Venoge 3G, 1026 Echandens',kind:'voie'},
+  {id:'villeneuve',name:'Villeneuve',adr:'Zone Industrielle D107, 1844 Villeneuve',q:'Rocville, Villeneuve',kind:'voie'},
   {id:'givisiez',name:'Givisiez',adr:'Route Henri-Stephan 12, 1762 Givisiez'},
   {id:'fribourg',name:'Fribourg',adr:'Avenue du Midi 4, 1700 Fribourg'},
-  {id:'satigny',name:'Meyrin-Satigny',adr:'Rue du Pré-de-la-Fontaine 8A, 1242 Satigny'}]},
- {id:'cube',name:'Le Cube',web:'https://www.lecube.ch',code:'code128',mark:'cube',
+  {id:'satigny',name:'Meyrin-Satigny',adr:'Rue du Pré-de-la-Fontaine 8A, 1242 Satigny',kind:'voie'}]},
+ {id:'cube',name:'Le Cube',web:'https://www.lecube.ch',code:'code128',mark:'cube',scene:'cube',
   types:[
   {id:'annuel',label:'Annuel',bg:'#151515',fg:'#ffffff',lb:'#a3a3a3',wall:'#222222',route:'#ffffff'},
   {id:'dix',label:'10 entrées',bg:'#f2f2f0',fg:'#151515',lb:'#86867f',wall:'#e3e3df',route:'#151515'},
@@ -242,7 +242,10 @@ function drawStrip(x,w,h,t,seed){
   // A bouldering wall seen straight on: plywood panels, the T-nut grid, holds bolted on the grid.
   // The member's own traverse (start tape -> top tape) is in the pass colour; the other problems stay muted.
   const R=rng(seed+'|'+t.id),light=lum(t.bg)>.6,S=h/144,sp=h/6;
-  if(C.scene==='overhang'){overhangScene(x,w,h,t,S);return}
+  const voie=!t.multi&&site().kind==='voie';
+  if(voie||C.scene){wallBase(x,w,h,t,S,!voie);
+    if(voie)ropeScene(x,w,h,t,R,S);else if(C.scene==='grimper')grimperBloc(x,w,h,t,R,S);else cubeBloc(x,w,h,t,R,S);
+    quiet(x,w,h,t);return}
   const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,t.bg);g.addColorStop(1,t.wall);x.fillStyle=g;x.fillRect(0,0,w,h);
   x.strokeStyle=light?'rgba(0,0,0,.07)':'rgba(255,255,255,.06)';x.lineWidth=Math.max(1,S);
   for(let i=1;i<4;i++){const px=Math.round(w*i/4)+.5;x.beginPath();x.moveTo(px,0);x.lineTo(px,h);x.stroke()}
@@ -263,6 +266,91 @@ function drawStrip(x,w,h,t,seed){
   // quiet zone for the name (Wallet sets it top-left, very large)
   const v=x.createLinearGradient(0,0,0,h);v.addColorStop(0,t.bg+'cc');v.addColorStop(.38,t.bg+'55');v.addColorStop(.5,t.bg+'00');x.fillStyle=v;x.fillRect(0,0,w,h);
 }
+// ---------- shared pieces: wall, mats, pictogram climber, quickdraws ----------
+const ink=t=>t.ink||mix(t.bg,t.fg,lum(t.bg)>.6?.88:.82);
+function quiet(x,w,h,t){const v=x.createLinearGradient(0,0,0,h);v.addColorStop(0,t.bg+'d0');v.addColorStop(.34,t.bg+'70');v.addColorStop(.48,t.bg+'00');x.fillStyle=v;x.fillRect(0,0,w,h)}
+function wallBase(x,w,h,t,S,mats){
+  const light=lum(t.bg)>.6,wl=t.wall||mix(t.bg,light?'#000000':'#ffffff',.06);
+  const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,t.bg);g.addColorStop(1,wl.startsWith('#')?wl:t.bg);x.fillStyle=g;x.fillRect(0,0,w,h);
+  if(!t.wall){x.fillStyle=light?'rgba(0,0,0,.035)':'rgba(255,255,255,.04)';x.fillRect(0,0,w,h)}
+  x.strokeStyle=light?'rgba(0,0,0,.07)':'rgba(255,255,255,.06)';x.lineWidth=Math.max(1,S);
+  for(let i=1;i<4;i++){const px=Math.round(w*i/4)+.5;x.beginPath();x.moveTo(px,0);x.lineTo(px,h);x.stroke()}
+  const sp=h/6;x.fillStyle=light?'rgba(0,0,0,.13)':'rgba(0,0,0,.35)';
+  for(let r=0;r<6;r++)for(let c=0;c*sp<w;c++){x.beginPath();x.arc(c*sp+sp/2+(r%2)*sp/2,r*sp+sp/2,1.5*S,0,7);x.fill()}
+  if(mats){const y=h*.88,mc=mix(t.bg,light?'#000000':'#ffffff',light?.16:.14);x.fillStyle=mc;x.fillRect(0,y,w,h-y);
+    x.fillStyle=light?'rgba(255,255,255,.5)':'rgba(255,255,255,.12)';x.fillRect(0,y,w,1.5*S);
+    x.strokeStyle=light?'rgba(0,0,0,.12)':'rgba(0,0,0,.3)';for(let i=1;i<6;i++){const px=Math.round(w*i/6)+.5;x.beginPath();x.moveTo(px,y+2*S);x.lineTo(px,h);x.stroke()}}
+}
+// a sports-pictogram climber: hip at (hx,hy), size u (= strip height), dir 1 faces right
+function pose(hx,hy,u,v){const J=(a,b)=>[hx+a*u,hy+b*u],P={hip:J(0,0),sh:J(.015,-.25),head:J(.035,-.34)};
+  if(v==='hang'){P.h1=J(-.06,-.48);P.h2=J(.11,-.44);P.e1=J(-.03,-.37);P.e2=J(.08,-.35);P.k1=J(-.13,.02);P.f1=J(-.05,.12);P.k2=J(.12,0);P.f2=J(.2,.09)}
+  else{P.h1=J(.11,-.47);P.e1=J(.1,-.36);P.h2=J(-.1,-.2);P.e2=J(-.08,-.1);P.k1=J(.12,.06);P.f1=J(.1,.2);P.k2=J(-.07,.13);P.f2=J(-.11,.26)}
+  return P}
+function picto(x,P,u,col,harness){
+  const L=(a,b,lw)=>{x.lineWidth=lw;x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke()};
+  x.save();x.strokeStyle=col;x.fillStyle=col;x.lineCap='round';x.lineJoin='round';
+  L(P.sh,P.e1,.05*u);L(P.e1,P.h1,.045*u);L(P.sh,P.e2,.05*u);L(P.e2,P.h2,.045*u);
+  L(P.hip,P.k1,.07*u);L(P.k1,P.f1,.058*u);L(P.hip,P.k2,.07*u);L(P.k2,P.f2,.058*u);
+  L(P.sh,P.hip,.1*u);x.beginPath();x.arc(P.head[0],P.head[1],.058*u,0,7);x.fill();
+  if(harness){x.strokeStyle=harness;L([P.hip[0]-.045*u,P.hip[1]-.015*u],[P.hip[0]+.05*u,P.hip[1]-.01*u],.028*u);
+    x.lineWidth=.016*u;for(const k of [P.k1,P.k2]){x.beginPath();x.moveTo(...P.hip);x.lineTo(P.hip[0]+(k[0]-P.hip[0])*.32,P.hip[1]+(k[1]-P.hip[1])*.32);x.stroke()}}
+  x.restore()}
+function quickdraw(x,bx,by,u0,light){const u=u0*1.6;
+  x.save();x.lineCap='round';x.fillStyle=light?'#9a9a94':'#c9ccd3';x.beginPath();x.arc(bx,by,.016*u,0,7);x.fill();
+  x.strokeStyle=light?'#5a5a55':'#d7dae0';x.lineWidth=.009*u;x.beginPath();x.ellipse(bx,by+.03*u,.011*u,.022*u,0,0,7);x.stroke();
+  x.fillStyle=light?'#2b2b2b':'#f2f2ee';x.fillRect(bx-.008*u,by+.045*u,.016*u,.045*u);
+  x.beginPath();x.ellipse(bx,by+.11*u,.012*u,.024*u,0,0,7);x.stroke();x.restore();return [bx,by+.12*u]}
+function ropeScene(x,w,h,t,R,S){
+  // A roped wall: a line of bolts, quickdraws, the member climbing on lead in a harness.
+  const u=h,light=lum(t.bg)>.6,hip=[w*(.82+R()*.03),.74*h],col=hip[0]-.3*u,rope=t.rope||C.rope||'#ef4b3a';
+  const B=[.99,.8,.5,.2].map((y,i)=>[col+(i%2?.03:-.01)*u,y*h]);
+  [[-.16,.9,.07],[.05,.6,.06],[-.1,.44,.055],[.16,.3,.06]].forEach(([dx,y,r])=>hold(x,hip[0]+dx*u,y*h,r*h,t.route,R,1,true));
+  const ends=B.map(([bx,by])=>quickdraw(x,bx,by,u,light));
+  if(st.climber&&C.climber){ // Totem: the climber of the logo, on the rope
+    const K=st.climber,sc=h*.72/K.H,dx=hip[0]-K.cx*sc,dy=hip[1]-K.cy*sc;
+    x.save();x.filter=`blur(${5*S}px)`;x.globalAlpha=.3;x.drawImage(tinted2(K,'#000'),dx+6*S,dy+8*S,K.W*sc,K.H*sc);x.restore();
+    x.drawImage(tinted2(K,ink(t)),dx,dy,K.W*sc,K.H*sc);ropeLine(x,hip,ends,rope,u);
+    x.strokeStyle=t.route;x.lineWidth=.035*u;x.lineCap='round';x.beginPath();x.moveTo(hip[0]-.05*u,hip[1]);x.lineTo(hip[0]+.05*u,hip[1]+.005*u);x.stroke();
+  }else{const P=pose(hip[0],hip[1],u*.95);
+    x.save();x.globalAlpha=.25;x.translate(5*S,7*S);x.filter=`blur(${4*S}px)`;picto(x,P,u*.95,'#000',null);x.restore();
+    picto(x,P,u*.95,ink(t),t.harness||t.route);ropeLine(x,hip,ends,rope,u)}
+}
+function ropeLine(x,tie,ends,col,u){ // from the harness, down through the clipped draws, to the belayer
+  const below=ends.filter(e=>e[1]>tie[1]).sort((a,b)=>a[1]-b[1]);
+  x.save();x.strokeStyle=col;x.lineWidth=.032*u;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(...tie);
+  let p=tie;for(const e of below){x.quadraticCurveTo((p[0]+e[0])/2-.03*u,(p[1]+e[1])/2+.03*u,e[0],e[1]);p=e}
+  x.lineTo(p[0]-.02*u,p[1]+.3*u);x.stroke();
+  x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=.005*u;x.setLineDash([.012*u,.012*u]);x.stroke();x.restore()}
+function tinted2(K,col){const c=document.createElement('canvas');c.width=K.W;c.height=K.H;const k=c.getContext('2d');k.drawImage(K.m,0,0);k.globalCompositeOperation='source-in';k.fillStyle=col;k.fillRect(0,0,K.W,K.H);return c}
+function grimperBloc(x,w,h,t,R,S){
+  // Grimper.ch: the roof of the member card, low on the right so the name stays clear; a climber hangs under it.
+  const u=h,rk=t.rock||ink(t),light=lum(t.bg)>.6;
+  const edge=[[.56*w,.44*h],[w,.36*h],[w,.46*h],[.6*w,.53*h]],under=[[.6*w,.53*h],[w,.46*h],[w,.58*h],[.72*w,.6*h]];
+  const poly=(pts,col)=>{x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();x.fillStyle=col;x.fill()};
+  x.save();x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=18*S;x.shadowOffsetY=12*S;poly([edge[0],edge[1],under[2],under[3]],rk);x.restore();
+  poly(under,mix(rk,light?'#ffffff':'#000000',.18));poly(edge,rk);
+  const star=(cx,cy,r,col)=>{x.save();x.translate(cx,cy);x.rotate(.26);x.fillStyle=col;x.beginPath();
+    for(let i=0;i<8;i++){const a=i*Math.PI/4,k=i%2?r*.36:r;x.lineTo(Math.cos(a)*k,Math.sin(a)*k)}x.closePath();x.fill();x.restore()};
+  star(.92*w,.41*h,.05*h,t.route);
+  const P=pose(.83*w,.92*h,u*.7,'hang');
+  hold(x,P.h1[0],P.h1[1]-.012*h,.055*h,t.route,R,1,true);hold(x,P.h2[0],P.h2[1]-.012*h,.055*h,t.route,R,1,true);
+  [[.22,.72,.07],[.36,.58,.06],[.5,.76,.075]].forEach(([a,b,r])=>hold(x,a*w,b*h,r*h,t.route,R,1,true));
+  x.save();x.globalAlpha=.22;x.translate(5*S,7*S);x.filter=`blur(${4*S}px)`;picto(x,P,u*.7,'#000',null);x.restore();
+  picto(x,P,u*.7,rk,null)}
+function cubeBloc(x,w,h,t,R,S){
+  // Le Cube: a big cube volume bolted on the wall, the climber topping it out.
+  const u=h,cx=.8*w,cy=.6*h,a=.2*h,light=lum(t.bg)>.6;
+  const top=[[cx,cy-a],[cx+a*1.1,cy-a*.45],[cx,cy+a*.1],[cx-a*1.1,cy-a*.45]],lf=[[cx-a*1.1,cy-a*.45],[cx,cy+a*.1],[cx,cy+a*1.25],[cx-a*1.1,cy+a*.7]],rt=[[cx,cy+a*.1],[cx+a*1.1,cy-a*.45],[cx+a*1.1,cy+a*.7],[cx,cy+a*1.25]];
+  const face=(pts,col)=>{x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();x.fillStyle=col;x.fill()};
+  x.save();x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=16*S;x.shadowOffsetY=8*S;face([top[0],top[1],rt[2],rt[3],lf[3],lf[0]],t.route);x.restore();
+  face(top,mix(t.route,'#ffffff',.25));face(lf,mix(t.route,'#000000',.08));face(rt,mix(t.route,'#000000',.28));
+  [[.18,.7,.065],[.32,.56,.06],[.45,.76,.07]].forEach(([p,q,r])=>hold(x,p*w,q*h,r*h,t.route,R,1,true));
+  const J=(a,b)=>[cx+a*h,cy+b*h];
+  const P={hip:J(-.36,.08),sh:J(-.33,-.15),head:J(-.3,-.24),h1:J(-.12,-.15),e1:J(-.2,-.2),h2:J(-.52,0),e2:J(-.45,-.04),
+    k1:J(-.24,-.01),f1:J(-.16,.12),k2:J(-.42,.21),f2:J(-.5,.32)};
+  hold(x,P.h2[0],P.h2[1],.05*h,t.route,R,1,true);
+  x.save();x.globalAlpha=.22;x.translate(5*S,7*S);x.filter=`blur(${4*S}px)`;picto(x,P,u*.82,'#000',null);x.restore();
+  picto(x,P,u*.82,ink(t),null)}
 function overhangScene(x,w,h,t,S){
   // The Grimper.ch card: a dark roof sweeping in from the top right, a climber hanging from its underside.
   x.fillStyle=t.bg;x.fillRect(0,0,w,h);
@@ -358,7 +446,8 @@ function climber(){ // keep only the blue figure of the logo, as a silhouette + 
   let top=null;for(let b=0;b<H&&!top;b++)for(let a=W-1;a>=0;a--)if(on(a,b)){top=[a,b];break}
   let left=null;for(let b=0;b<H*.65;b++){const a=scanRow(b);if(a>=0&&(!left||a<left[0]))left=[a,b]}
   let foot=null;for(let b=H-1;b>=0&&!foot;b--){const a=scanRow(b);if(a>=0)foot=[a,b]}
-  return {m,W,H,top,left,foot};
+  let sx=0,sy=0,sn=0;for(let b=Math.floor(H*.35);b<H*.6;b++)for(let a=0;a<W;a++)if(on(a,b)){sx+=a;sy+=b;sn++}
+  return {m,W,H,top,left,foot,cx:sn?sx/sn:W/2,cy:sn?sy/sn:H*.5};
 }
 function tinted(col){ // one-colour version of the club logo, in the pass ink
   if(!st.logoImg)return '';st.tint=st.tint||{};if(st.tint[col])return st.tint[col];
