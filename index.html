@@ -715,7 +715,15 @@ function passJson(t,geos){
       backFields:[{key:'use',label:'Entrée',value:'Présentez ce code au lecteur à l’entrée.'},{key:'club',label:'Club',value:club()},...near().map(v=>({key:'adr-'+v.id,label:`${club()} ${v.name}`,value:v.adr})),{key:'web',label:'Site',value:C.web,attributedValue:`<a href="${C.web}">${C.web.replace(/^https?:\/\/(www\.)?/,'')}</a>`}]}};
   if(until)p.expirationDate=`${until}T23:59:59+01:00`;
   const hi=v=>C.id==='cube'?'Bienvenue au Cube':`Bienvenue à ${C.name} ${v.name}`;
-  const locs=near().map((v,i)=>geos[i]&&{latitude:geos[i].lat,longitude:geos[i].lon,relevantText:hi(v)}).filter(Boolean);
+  // Wallet's radius around a point is small (~100 m) and cannot be raised for this kind of card.
+  // So each hall gets its centre, then a ring of points ~130 m around it (parking, street, entrance),
+  // the chosen hall first, within Apple's limit of 10 points per card.
+  const halls=near().map((v,i)=>geos[i]&&{v,g:geos[i]}).filter(Boolean),me=site();
+  halls.sort((a,b)=>(b.v===me)-(a.v===me));
+  const locs=halls.map(({v,g})=>({latitude:g.lat,longitude:g.lon,relevantText:hi(v)}));
+  const ring=[[1,0],[0,1],[-1,0],[0,-1],[.7,.7],[-.7,.7],[-.7,-.7],[.7,-.7]];
+  for(const {v,g} of halls)for(const [a,b] of ring){if(locs.length>=10)break;
+    locs.push({latitude:+(g.lat+a*130/111320).toFixed(6),longitude:+(g.lon+b*130/(111320*Math.cos(g.lat*Math.PI/180))).toFixed(6),relevantText:hi(v)})}
   if(locs.length)p.locations=locs;
   return p;
 }
