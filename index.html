@@ -191,14 +191,14 @@ const CLUBS=[
  // Grimper.ch: the member card — white card, black overhang, a climber hanging under it, gold star.
  // nearAll: every hall goes on the lock screen, whatever hall is printed on the card.
  {id:'grimper',name:'Grimper.ch',logoText:'GRIMPER.CH',web:'https://www.grimper.ch',code:'code128',mark:'star',scene:'grimper',
-  // The 11-entry card works in every hall (confirmed by a member).
+  // The 11-entry card works at Villeneuve, Beaulieu and Echandens (known by a member; other halls unconfirmed).
   // Subscriptions bought at Echandens, Meyrin-Satigny or Villeneuve open every hall; Beaulieu, Fribourg and Givisiez form their own group.
-  valid:(t,s)=>t.all?['beaulieu','echandens','villeneuve','givisiez','fribourg','satigny']:!t.abo?[s]:({beaulieu:['beaulieu','fribourg'],fribourg:['fribourg','beaulieu'],givisiez:['givisiez','fribourg','beaulieu']})[s]||['beaulieu','echandens','villeneuve','givisiez','fribourg','satigny'],
+  valid:(t,s)=>t.halls?t.halls:!t.abo?[s]:({beaulieu:['beaulieu','fribourg'],fribourg:['fribourg','beaulieu'],givisiez:['givisiez','fribourg','beaulieu']})[s]||['beaulieu','echandens','villeneuve','givisiez','fribourg','satigny'],
   types:[
   {id:'abo12',label:'12 mois',abo:true,bg:'#141414',fg:'#ffffff',lb:'#9b9b95',rock:'#ffffff',route:'#e3a23b'},
   {id:'abo6',label:'6 mois',abo:true,bg:'#ffffff',fg:'#141414',lb:'#8a8a84',rock:'#141414',route:'#e3a23b'},
   {id:'abo3',label:'3 mois',abo:true,bg:'#3a3a37',fg:'#ffffff',lb:'#b3b3ac',rock:'#e3a23b',route:'#ffffff'},
-  {id:'onze',label:'11 entrées',all:true,bg:'#e3a23b',fg:'#141414',lb:'#6e4c14',rock:'#141414',route:'#ffffff'},
+  {id:'onze',label:'11 entrées',halls:['villeneuve','beaulieu','echandens'],bg:'#e3a23b',fg:'#141414',lb:'#6e4c14',rock:'#141414',route:'#ffffff'},
   {id:'entree',label:'Entrée',bg:'#f1efe9',fg:'#141414',lb:'#8a8a84',rock:'#141414',route:'#e3a23b'},
   {id:'staff',label:'Moniteur',bg:'#2c2c2a',fg:'#ffffff',lb:'#a5a59f',rock:'#e3a23b',route:'#ffffff'}],
   sites:[
