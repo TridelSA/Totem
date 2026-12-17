@@ -122,7 +122,7 @@ input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px soli
   <div class="box"><h2 class="done"><span>2</span>Type de pass</h2><div class="types" id="types"></div></div>
   <div class="box"><h2 id="h3"><span>3</span>Membre</h2>
     <div class="f"><div class="w"><label for="i-name">Nom</label><input id="i-name" autocomplete="off" placeholder="Prénom Nom"></div>
-    <div><label for="i-site">Salle</label><select id="i-site"></select></div>
+    <div><label for="i-site" id="i-site-l">Salle</label><select id="i-site"></select></div>
     <div><label for="i-until">Valable jusqu'au</label><input id="i-until" type="date"></div></div>
   </div>
   <div>
@@ -248,7 +248,7 @@ function drawStrip(x,w,h,t,seed){
   // A bouldering wall seen straight on: plywood panels, the T-nut grid, holds bolted on the grid.
   // The member's own traverse (start tape -> top tape) is in the pass colour; the other problems stay muted.
   const R=rng(seed+'|'+t.id),light=lum(t.bg)>.6,S=h/144,sp=h/6;
-  const voie=!t.multi&&site().kind==='voie';
+  const voie=!t.multi&&!t.halls&&site().kind==='voie';
   if(voie||C.scene){wallBase(x,w,h,t,S,!voie);
     if(voie)ropeScene(x,w,h,t,R,S);else if(C.scene==='grimper')grimperBloc(x,w,h,t,R,S);else cubeBloc(x,w,h,t,R,S);
     quiet(x,w,h,t);return}
@@ -519,7 +519,7 @@ function render(){
   c.style.setProperty('--pbg',t.bg);c.style.setProperty('--pfg',t.fg);c.style.setProperty('--plb',t.lb);
   $('c-club').textContent=st.logoImg?'':(C.logoText||club());
   $('c-logo').innerHTML=st.logoImg?`<img alt="" src="${tinted(t.fg)}">`:markSvg(t.fg);
-  $('c-type').textContent=t.label;$('c-site').textContent=siteName();$('c-site-l').textContent=sites().length>1?'Salles':'Salle';$('i-site').disabled=!!t.multi;
+  $('c-type').textContent=t.label;$('c-site').textContent=siteName();$('c-site-l').textContent=sites().length>1?'Salles':'Salle';$('i-site').disabled=false;$('i-site-l').textContent=t.abo?'Salle d\u2019achat':'Salle';
   {const cv=$('c-strip'),dpr=Math.min(3,window.devicePixelRatio||1),W=cv.clientWidth||340,H=cv.clientHeight||130;
    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);drawStrip(cv.getContext('2d'),cv.width,cv.height,t,seedOf())}
   const name=$('i-name').value.trim(),until=$('i-until').value;
@@ -530,7 +530,7 @@ function render(){
   else{q.className='qr empty'+(FMT[C.code].d1?' bar':'');q.textContent=FMT[C.code].d1?'Code-barres':'QR code'}
   $('clubs').innerHTML=CLUBS.map(x=>`<button data-id="${x.id}" aria-pressed="${x===C}">${esc(x.name)}</button>`).join('');
   $('fmt').innerHTML=Object.entries(FMT).map(([k,v])=>`<button data-f="${k}" aria-pressed="${k===st.fmt}">${v.label}</button>`).join('');
-  $('i-site').closest('div').hidden=SITES.length<2&&!t.multi;
+  $('i-site').closest('div').hidden=SITES.length<2||!!t.multi||!!t.halls;
   const w=$('warn');w.hidden=!(st.qr&&st.src&&ZX[st.src]===undefined&&st.src!=='');w.textContent=w.hidden?'':`Carte en ${st.src.replace(/_/g,'-')} : Wallet ne l'affiche pas, le numéro est mis en Code 128. À tester une fois au lecteur.`;
   $('h1').className=st.qr?'done':'';$('h3').className=name?'done':'';
   $('b-go').disabled=!(st.qr&&name);
