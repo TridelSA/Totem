@@ -123,7 +123,7 @@ input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px soli
   <div class="box"><h2 id="h3"><span>3</span>Membre</h2>
     <div class="f"><div class="w"><label for="i-name">Nom</label><input id="i-name" autocomplete="off" placeholder="Prénom Nom"></div>
     <div><label for="i-site" id="i-site-l">Salle</label><select id="i-site"></select></div>
-    <div><label for="i-until">Valable jusqu'au</label><input id="i-until" type="date"></div></div>
+    <div id="i-until-w"><label for="i-until">Valable jusqu'au</label><input id="i-until" type="date"></div></div>
   </div>
   <div>
     <button class="go" id="b-go" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>Créer la carte</button>
@@ -198,7 +198,7 @@ const CLUBS=[
   {id:'abo12',label:'12 mois',abo:true,bg:'#141414',fg:'#ffffff',lb:'#9b9b95',rock:'#ffffff',route:'#e3a23b'},
   {id:'abo6',label:'6 mois',abo:true,bg:'#ffffff',fg:'#141414',lb:'#8a8a84',rock:'#141414',route:'#e3a23b'},
   {id:'abo3',label:'3 mois',abo:true,bg:'#3a3a37',fg:'#ffffff',lb:'#b3b3ac',rock:'#e3a23b',route:'#ffffff'},
-  {id:'onze',label:'11 entrées',halls:['beaulieu','echandens','villeneuve','givisiez','fribourg','satigny'],bg:'#e3a23b',fg:'#141414',lb:'#6e4c14',rock:'#141414',route:'#ffffff'},
+  {id:'onze',label:'11 entrées',nodate:true,halls:['beaulieu','echandens','villeneuve','givisiez','fribourg','satigny'],bg:'#e3a23b',fg:'#141414',lb:'#6e4c14',rock:'#141414',route:'#ffffff'},
   {id:'entree',label:'Entrée',bg:'#f1efe9',fg:'#141414',lb:'#8a8a84',rock:'#141414',route:'#e3a23b'},
   {id:'staff',label:'Moniteur',bg:'#2c2c2a',fg:'#ffffff',lb:'#a5a59f',rock:'#e3a23b',route:'#ffffff'}],
   sites:[
@@ -522,9 +522,9 @@ function render(){
   $('c-type').textContent=t.label;$('c-site').textContent=siteName();$('c-site-l').textContent=sites().length>1?'Salles':'Salle';$('i-site').disabled=false;$('i-site-l').textContent=t.abo?'Salle d\u2019achat':'Salle';
   {const cv=$('c-strip'),dpr=Math.min(3,window.devicePixelRatio||1),W=cv.clientWidth||340,H=cv.clientHeight||130;
    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);drawStrip(cv.getContext('2d'),cv.width,cv.height,t,seedOf())}
-  const name=$('i-name').value.trim(),until=$('i-until').value;
+  const name=$('i-name').value.trim(),until=st.type.nodate?'':$('i-until').value;
   $('c-name').textContent=name||'Prénom Nom';
-  $('c-until').textContent=fmtDate(until);$('c-until-w').hidden=!until;
+  $('c-until').textContent=fmtDate(until);$('c-until-w').hidden=!until;$('i-until-w').hidden=!!t.nodate;
   const q=$('c-qr'),F=FMT[st.fmt]||FMT.qr;
   if(st.qr){q.className='qr'+(F.d1?' bar':F.wide?' wide':'');q.innerHTML=codeSvg(st.qr,st.fmt)+(F.d1?`<span class="alt">${esc(st.qr)}</span>`:'')}
   else{q.className='qr empty'+(FMT[C.code].d1?' bar':'');q.textContent=FMT[C.code].d1?'Code-barres':'QR code'}
@@ -702,7 +702,7 @@ async function images(t){
   return out;
 }
 function passJson(t,geos){
-  const name=$('i-name').value.trim(),until=$('i-until').value;
+  const name=$('i-name').value.trim(),until=st.type.nodate?'':$('i-until').value;
   const list=sites(),sec=[{key:'site',label:list.length>1?'SALLES':'SALLE',value:siteName(),textAlignment:'PKTextAlignmentRight'}];if(until)sec.unshift({key:'until',label:'VALABLE JUSQU\u2019AU',value:fmtDate(until)});
   const ascii=/^[\x00-\x7f]*$/.test(st.qr);
   const p={formatVersion:1,passTypeIdentifier:st.passTypeId,teamIdentifier:st.teamId,
