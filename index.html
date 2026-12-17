@@ -190,19 +190,23 @@ const CLUBS=[
   {id:'meyrin',name:'Meyrin',adr:'Rue Emma-Kammacher 5B, 1217 Meyrin',ll:{lat:46.22222,lon:6.07318}}]},
  // Grimper.ch: the member card — white card, black overhang, a climber hanging under it, gold star.
  // nearAll: every hall goes on the lock screen, whatever hall is printed on the card.
- {id:'grimper',name:'Grimper.ch',logoText:'GRIMPER.CH',web:'https://www.grimper.ch',code:'code128',mark:'star',scene:'grimper',nearAll:true,
+ {id:'grimper',name:'Grimper.ch',logoText:'GRIMPER.CH',web:'https://www.grimper.ch',code:'code128',mark:'star',scene:'grimper',
+  // Subscriptions bought at Echandens, Meyrin-Satigny or Villeneuve open every hall; Beaulieu, Fribourg and Givisiez form their own group.
+  valid:(t,s)=>!t.abo?[s]:({beaulieu:['beaulieu','fribourg'],fribourg:['fribourg','beaulieu'],givisiez:['givisiez','fribourg','beaulieu']})[s]||['beaulieu','echandens','villeneuve','givisiez','fribourg','satigny'],
   types:[
-  {id:'membre',label:'Membre',bg:'#ffffff',fg:'#141414',lb:'#8a8a84',rock:'#141414',route:'#e3a23b'},
-  {id:'annuel',label:'Annuel',bg:'#141414',fg:'#ffffff',lb:'#9b9b95',rock:'#ffffff',route:'#e3a23b'},
-  {id:'dix',label:'10 entrées',bg:'#e3a23b',fg:'#141414',lb:'#6e4c14',rock:'#141414',route:'#ffffff'},
+  {id:'abo12',label:'12 mois',abo:true,bg:'#141414',fg:'#ffffff',lb:'#9b9b95',rock:'#ffffff',route:'#e3a23b'},
+  {id:'abo6',label:'6 mois',abo:true,bg:'#ffffff',fg:'#141414',lb:'#8a8a84',rock:'#141414',route:'#e3a23b'},
+  {id:'abo3',label:'3 mois',abo:true,bg:'#3a3a37',fg:'#ffffff',lb:'#b3b3ac',rock:'#e3a23b',route:'#ffffff'},
+  {id:'onze',label:'11 entrées',bg:'#e3a23b',fg:'#141414',lb:'#6e4c14',rock:'#141414',route:'#ffffff'},
+  {id:'entree',label:'Entrée',bg:'#f1efe9',fg:'#141414',lb:'#8a8a84',rock:'#141414',route:'#e3a23b'},
   {id:'staff',label:'Moniteur',bg:'#2c2c2a',fg:'#ffffff',lb:'#a5a59f',rock:'#e3a23b',route:'#ffffff'}],
   sites:[
-  {id:'beaulieu',name:'Lausanne-Beaulieu',adr:'Halles nord, Avenue des Bergières 10, 1004 Lausanne',ll:{lat:46.52923,lon:6.6247}},
+  {id:'beaulieu',name:'Lausanne-Beaulieu',short:'Beaulieu',adr:'Halles nord, Avenue des Bergières 10, 1004 Lausanne',ll:{lat:46.52923,lon:6.6247}},
   {id:'echandens',name:'Echandens',adr:'Route de la Venoge 3G, 1026 Echandens',kind:'voie',ll:{lat:46.53811,lon:6.54844}},
   {id:'villeneuve',name:'Villeneuve',adr:'Centre commercial Rocville, ZI D 107, 1844 Villeneuve',kind:'voie',ll:{lat:46.38646,lon:6.93062}},
   {id:'givisiez',name:'Givisiez',adr:'Route Henri-Stephan 12, 1762 Givisiez',ll:{lat:46.81602,lon:7.12333}},
   {id:'fribourg',name:'Fribourg',adr:'Avenue du Midi 4, 1700 Fribourg',ll:{lat:46.7996,lon:7.14805}},
-  {id:'satigny',name:'Meyrin-Satigny',adr:'Rue du Pré-de-la-Fontaine 8A, 1242 Satigny',kind:'voie',ll:{lat:46.22456,lon:6.05333}}]},
+  {id:'satigny',name:'Meyrin-Satigny',short:'Satigny',adr:'Rue du Pré-de-la-Fontaine 8A, 1242 Satigny',kind:'voie',ll:{lat:46.22456,lon:6.05333}}]},
  {id:'cube',name:'Le Cube',web:'https://www.lecube.ch',code:'code128',mark:'cube',scene:'cube',
   types:[
   {id:'annuel',label:'Annuel',bg:'#151515',fg:'#ffffff',lb:'#a3a3a3',wall:'#222222',route:'#ffffff'},
@@ -457,9 +461,9 @@ function tinted(col){ // one-colour version of the club logo, in the pass ink
   return st.tint[col]=c.toDataURL('image/png');
 }
 const site=()=>SITES.find(x=>x.id===$('i-site').value)||SITES[0];
-const sites=()=>st.type.multi?SITES:[site()];
+const sites=()=>st.type.multi?SITES:C.valid?C.valid(st.type,site().id).map(id=>SITES.find(x=>x.id===id)).filter(Boolean):[site()];
 const near=()=>C.nearAll?SITES:sites(); // halls that light up the card on the lock screen
-const siteName=()=>st.type.multi?'Toutes':site().name;
+const siteName=()=>{const l=sites();return l.length>1&&l.length===SITES.length?'Toutes':l.map(x=>l.length>1?(x.short||x.name):x.name).join(' · ')};
 async function geo(sv){ // address -> coordinates (OpenStreetMap), remembered on this device
   if(sv.ll)return sv.ll;const cache=load('pg.geo')||{};if(cache[sv.adr])return cache[sv.adr];
   const ask=async q=>{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ch&q='+encodeURIComponent(q));const j=await r.json();return j[0]?{lat:+j[0].lat,lon:+j[0].lon}:null};
@@ -514,7 +518,7 @@ function render(){
   c.style.setProperty('--pbg',t.bg);c.style.setProperty('--pfg',t.fg);c.style.setProperty('--plb',t.lb);
   $('c-club').textContent=st.logoImg?'':(C.logoText||club());
   $('c-logo').innerHTML=st.logoImg?`<img alt="" src="${tinted(t.fg)}">`:markSvg(t.fg);
-  $('c-type').textContent=t.label;$('c-site').textContent=siteName();$('c-site-l').textContent=t.multi?'Salles':'Salle';$('i-site').disabled=!!t.multi;
+  $('c-type').textContent=t.label;$('c-site').textContent=siteName();$('c-site-l').textContent=sites().length>1?'Salles':'Salle';$('i-site').disabled=!!t.multi;
   {const cv=$('c-strip'),dpr=Math.min(3,window.devicePixelRatio||1),W=cv.clientWidth||340,H=cv.clientHeight||130;
    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);drawStrip(cv.getContext('2d'),cv.width,cv.height,t,seedOf())}
   const name=$('i-name').value.trim(),until=$('i-until').value;
@@ -698,7 +702,7 @@ async function images(t){
 }
 function passJson(t,geos){
   const name=$('i-name').value.trim(),until=$('i-until').value;
-  const list=sites(),sec=[{key:'site',label:t.multi?'SALLES':'SALLE',value:t.multi?'Toutes':list[0].name,textAlignment:'PKTextAlignmentRight'}];if(until)sec.unshift({key:'until',label:'VALABLE JUSQU\u2019AU',value:fmtDate(until)});
+  const list=sites(),sec=[{key:'site',label:list.length>1?'SALLES':'SALLE',value:siteName(),textAlignment:'PKTextAlignmentRight'}];if(until)sec.unshift({key:'until',label:'VALABLE JUSQU\u2019AU',value:fmtDate(until)});
   const ascii=/^[\x00-\x7f]*$/.test(st.qr);
   const p={formatVersion:1,passTypeIdentifier:st.passTypeId,teamIdentifier:st.teamId,
     serialNumber:(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)),
